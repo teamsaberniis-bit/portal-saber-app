@@ -726,6 +726,30 @@ html, body{
   word-break:break-word;
 }
 
+.artikel-share-btn{
+  margin-top:4px;
+  width:100%;
+  min-height:40px;
+  border:1.5px solid #a7f3d0;
+  border-radius:12px;
+  background:var(--gl);
+  color:var(--gd);
+  font-size:12px;
+  font-weight:800;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  transition:all 0.18s ease;
+}
+
+.artikel-share-btn:active{
+  transform:scale(0.98);
+  background:#d1fae5;
+}
+
+
 @media (min-width: 768px) {
   .berita-list{
     display:grid;
@@ -5513,6 +5537,9 @@ function renderBeritaArtikelHome() {
             </div>
             <div class="artikel-full-text">${esc(keteranganFull)}</div>
           </div>
+          <button type="button" class="artikel-share-btn" onclick="shareBeritaByIndex(${bIdx})">
+            <i class="fa-solid fa-share-nodes"></i> Bagikan Berita
+          </button>
         </div>
       </article>
     `;
@@ -5526,6 +5553,84 @@ function openBeritaGalleryByIndex(beritaIdx, photoIdx = 0) {
   const fotos = extractBeritaPhotosFromItem(item);
   if (!fotos.length) return;
   openPhotoModal(fotos, photoIdx);
+}
+
+function buildBeritaShareText(item) {
+  const judul = String(item.judul || 'Berita Operasional').trim();
+  const kategori = String(item.kategori || 'Berita Operasional').trim();
+  const tanggal = String(item.tanggal || '').trim();
+  const keterangan = formatKeteranganBeritaFull(item);
+
+  const lines = [
+    `📰 *${judul}*`,
+    `🏷️ ${kategori}${tanggal ? ` • ${tanggal}` : ''}`,
+    '',
+    keterangan
+  ];
+
+  if (window.location && /^https?:\/\//i.test(window.location.href)) {
+    lines.push('', `🔗 ${window.location.href.split('#')[0]}#home`);
+  }
+
+  return lines.join('\n');
+}
+
+async function copyTextToClipboard(text) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    await navigator.clipboard.writeText(text);
+    return true;
+  }
+
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  const ok = document.execCommand('copy');
+  document.body.removeChild(ta);
+  return ok;
+}
+
+async function shareBeritaByIndex(beritaIdx) {
+  const list = getBeritaArtikelList();
+  const item = list[beritaIdx];
+  if (!item) return;
+
+  const shareText = buildBeritaShareText(item);
+  const shareTitle = String(item.judul || 'Berita Operasional').trim();
+  const shareUrl = (window.location && /^https?:\/\//i.test(window.location.href))
+    ? window.location.href.split('#')[0] + '#home'
+    : undefined;
+
+  if (typeof navigator.share === 'function') {
+    try {
+      const shareData = {
+        title: shareTitle,
+        text: shareText
+      };
+      if (shareUrl) shareData.url = shareUrl;
+      await navigator.share(shareData);
+      showToast('BERITA DIBAGIKAN');
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') {
+        return;
+      }
+    }
+  }
+
+  try {
+    const copied = await copyTextToClipboard(shareText);
+    if (copied) {
+      showToast('TEKS BERITA DISALIN');
+      notifyAlert('Teks Disalin', 'Isi berita telah disalin ke clipboard. Anda bisa langsung menempelkannya di WhatsApp atau aplikasi lain.', 'success');
+      return;
+    }
+  } catch (e) {}
+
+  notifyAlert('Tidak Dapat Membagikan', 'Perangkat atau browser ini tidak mendukung share otomatis maupun penyalinan clipboard.', 'info');
 }
 
 function openBeritaPhotoPicker() {
