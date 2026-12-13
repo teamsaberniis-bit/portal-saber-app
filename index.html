@@ -13,9 +13,9 @@
                viewport-fit=cover">
 
 <title>NIIS • General Affair - Portal Kebersihan</title>
-<meta name="saber-app-version" content="2.6.1">
-<meta name="saber-css-version" content="2.6.1">
-<meta name="saber-js-version" content="2.6.1">
+<meta name="saber-app-version" content="2.6.2">
+<meta name="saber-css-version" content="2.6.2">
+<meta name="saber-js-version" content="2.6.2">
 
 <!-- Meminta browser memvalidasi HTML terbaru -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -34,9 +34,9 @@
 <script>
 (function () {
   'use strict';
-  var APP_VERSION = '2.6.1';
+  var APP_VERSION = '2.6.2';
   var VERSION_KEY = 'timSaberAppVersion';
-  var CACHE_DATA_KEY = 'timSaberCacheData_v66';
+  var CACHE_DATA_KEY = 'timSaberCacheData_v67';
 
   try {
     var previousVersion = localStorage.getItem(VERSION_KEY) || '';
@@ -79,11 +79,11 @@
         );
       }
 
-      var url = new URL(window.location.href);
-      if (url.searchParams.get('__saber_v') !== APP_VERSION) {
+      if (!window.name || window.name.indexOf('saber_rollout_' + APP_VERSION) === -1) {
+        try { window.name = 'saber_rollout_' + APP_VERSION; } catch (e) {}
+        var url = new URL(window.location.href);
         url.searchParams.set('__saber_v', APP_VERSION);
-        url.searchParams.set('__saber_reload', String(Date.now()));
-
+        url.searchParams.set('__saber_t', String(Date.now()));
         Promise.all(cleanupTasks).then(function () {
           window.location.replace(url.toString());
         });
@@ -101,10 +101,10 @@
 </script>
 
 <link rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css?v=2.6.1">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11?v=2.6.1"></script>
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css?v=2.6.2">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11?v=2.6.2"></script>
 
-<style data-saber-css-version="2.6.1">
+<style data-saber-css-version="2.6.2">
 /* SABER CSS VERSION: 2.6.1 - MODERN UI REFRESH */
 :root{
   --g:#059669;
@@ -2107,8 +2107,8 @@ html, body{
   </div>
 </div>
 
-<script data-saber-js-version="2.6.0">
-// SABER JAVASCRIPT VERSION: 2.6.0
+<script data-saber-js-version="2.6.2">
+// SABER JAVASCRIPT VERSION: 2.6.2
 function notifyAlert(title, text, icon = 'warning') {
   if (typeof Swal !== 'undefined') {
     Swal.fire({
@@ -2261,8 +2261,8 @@ function renderBarisPengajuan() {
   }).join('');
 }
 
-if (localStorage.getItem('timSaberCacheVersion') !== 'v66') {
-  localStorage.setItem('timSaberCacheVersion', 'v66');
+if (localStorage.getItem('timSaberCacheVersion') !== 'v67') {
+  localStorage.setItem('timSaberCacheVersion', 'v67');
 }
 
 
@@ -2431,7 +2431,7 @@ function pingOnlineStatus() {
 function loadData() {
   initPengajuanDinamis();
 
-  const cachedData = localStorage.getItem('timSaberCacheData_v66');
+  const cachedData = localStorage.getItem('timSaberCacheData_v67');
   if (cachedData) {
     try {
       DB = Object.assign(DB, JSON.parse(cachedData));
@@ -2448,7 +2448,7 @@ function loadData() {
       if (d) {
         const newStr = JSON.stringify(d);
         DB = Object.assign(DB, d);
-        localStorage.setItem('timSaberCacheData_v66', newStr);
+        localStorage.setItem('timSaberCacheData_v67', newStr);
         initApp();
       }
     })
@@ -2464,7 +2464,7 @@ function loadDataFallback() {
   window.handleDashboardResponse = function(d) {
     if (d) {
       DB = Object.assign(DB, d);
-      localStorage.setItem('timSaberCacheData_v66', JSON.stringify(d));
+      localStorage.setItem('timSaberCacheData_v67', JSON.stringify(d));
       initApp();
     }
   };
@@ -4432,7 +4432,7 @@ async function kirimLaporanModal() {
         Pekerjaan: d.Pekerjaan,
         Catatan: d.Catatan
       });
-      localStorage.setItem('timSaberCacheData_v66', JSON.stringify(DB));
+      localStorage.setItem('timSaberCacheData_v67', JSON.stringify(DB));
 
       const tugasBulanan = [
         'Cleaning balkon dan kaca',
@@ -4520,7 +4520,7 @@ function kirimPengajuan() {
       BarangDanJumlah: d.BarangDanJumlah,
       Status: 'MENUNGGU'
     });
-    localStorage.setItem('timSaberCacheData_v66', JSON.stringify(DB));
+    localStorage.setItem('timSaberCacheData_v67', JSON.stringify(DB));
     initPengajuanDinamis();
     renderPengajuanPage();
     showPage('pengajuan');
@@ -4555,7 +4555,7 @@ async function kirimPengaduan() {
         Kendala: d.Kendala,
         Status: 'BARU'
       });
-      localStorage.setItem('timSaberCacheData_v66', JSON.stringify(DB));
+      localStorage.setItem('timSaberCacheData_v67', JSON.stringify(DB));
       renderPengaduanPage();
       updateQuickStats();
 
@@ -4597,7 +4597,7 @@ appContainer.addEventListener('touchend', e => {
       .then(d => {
         if (d) { 
           DB = Object.assign(DB, d); 
-          localStorage.setItem('timSaberCacheData_v66', JSON.stringify(d)); 
+          localStorage.setItem('timSaberCacheData_v67', JSON.stringify(d)); 
           initApp(); 
         }
         setTimeout(() => pullIndicator.style.transform = 'translateY(0)', 400);
@@ -6007,7 +6007,7 @@ function simpanStatusKehadiranPJ() {
     DB.anggota[idx].StatusKehadiran = statusBaru;
     DB.anggota[idx].Status = statusBaru;
     DB.anggota[idx].KeteranganAbsen = ketBaru;
-    localStorage.setItem('timSaberCacheData_v66', JSON.stringify(DB));
+    localStorage.setItem('timSaberCacheData_v67', JSON.stringify(DB));
     renderAnggotaList();
     updateBellNotification();
     updateActiveMemberForms();
@@ -6063,7 +6063,7 @@ function simpanEditPengaduanPJ() {
   postToGasEndpoint(payload, 'btnSimpanEditPengaduanPJ', 'Simpan Edit Pengaduan', () => {
     DB.pengaduan[idx].Status = statusBaru;
     DB.pengaduan[idx].Keterangan = ketBaru;
-    localStorage.setItem('timSaberCacheData_v66', JSON.stringify(DB));
+    localStorage.setItem('timSaberCacheData_v67', JSON.stringify(DB));
     renderPengaduanPage();
     updateQuickStats();
   });
@@ -6105,7 +6105,7 @@ function simpanEditPengajuanPJ() {
 
   postToGasEndpoint(payload, 'btnSimpanEditPengajuanPJ', 'Simpan Edit Pengajuan', () => {
     DB.pengajuan[idx].Status = statusBaru;
-    localStorage.setItem('timSaberCacheData_v66', JSON.stringify(DB));
+    localStorage.setItem('timSaberCacheData_v67', JSON.stringify(DB));
     renderPengajuanPage();
   });
 }
@@ -6367,7 +6367,7 @@ function kirimPenilaian() {
       Predikat: predikat,
       Catatan: catatan
     });
-    localStorage.setItem('timSaberCacheData_v66', JSON.stringify(DB));
+    localStorage.setItem('timSaberCacheData_v67', JSON.stringify(DB));
     resetFormPenilaian();
     renderPenilaianPage();
   });
@@ -6436,6 +6436,36 @@ function renderPenilaianPage() {
     `;
   }).join('');
 }
+
+
+// Sinkronisasi otomatis berkala agar HP anggota lain ikut terupdate
+setInterval(function () {
+  if (document.visibilityState === 'visible' && navigator.onLine) {
+    fetch(SCRIPT_URL + "?action=getDashboardData&t=" + Date.now(), {
+      method: "GET",
+      redirect: "follow"
+    })
+    .then(function (res) { return res.json(); })
+    .then(function (d) {
+      if (d) {
+        var newStr = JSON.stringify(d);
+        var oldStr = localStorage.getItem('timSaberCacheData_v67') || '';
+        if (newStr !== oldStr) {
+          DB = Object.assign(DB, d);
+          localStorage.setItem('timSaberCacheData_v67', newStr);
+          initApp();
+        }
+      }
+    })
+    .catch(function () {});
+  }
+}, 60000);
+
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'visible' && navigator.onLine) {
+    loadData();
+  }
+});
 
 loadData();
 </script>
