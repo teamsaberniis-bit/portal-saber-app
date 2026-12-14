@@ -6578,10 +6578,32 @@ function sharePenilaianGuru() {
   });
 }
 
-if (window.location.hash === '#penilaian') {
-  setTimeout(() => showPage('penilaian', false), 100);
+const VALID_PAGES = [
+  'home', 'informasi', 'jadwal', 'lapor', 'lembur',
+  'pengajuan', 'anggota', 'pengaduan', 'riwayat_pengaduan',
+  'penilaian', 'pengaturan'
+];
+
+function applyHashPage() {
+  const hashName = decodeURIComponent((window.location.hash || '').replace(/^#/, '')).trim();
+  if (hashName && VALID_PAGES.includes(hashName)) {
+    showPage(hashName, false);
+    return true;
+  }
+  return false;
 }
 
+window.addEventListener('hashchange', function () {
+  applyHashPage();
+});
+
+const originalInitApp = initApp;
+initApp = function () {
+  originalInitApp();
+  applyHashPage();
+};
+
+applyHashPage();
 loadData();
 </script>
 </body>
