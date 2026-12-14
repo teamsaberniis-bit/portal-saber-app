@@ -1745,9 +1745,9 @@ html, body{
 <section id="penilaian" class="page">
   <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
     <button class="back" style="margin:0;" onclick="showPage('home')">← Beranda</button>
-    <span style="background:var(--gl); color:var(--gd); border:1px solid #a7f3d0; padding:6px 12px; border-radius:20px; font-size:11px; font-weight:800; display:inline-flex; align-items:center; gap:5px;">
-      <i class="fa-solid fa-star-half-stroke"></i> Form Penilaian
-    </span>
+    <button type="button" onclick="sharePenilaianGuru()" style="background:var(--gl); color:var(--gd); border:1px solid #a7f3d0; padding:6px 12px; border-radius:20px; font-size:11px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+      <i class="fa-solid fa-share-nodes"></i> Share ke Guru
+    </button>
   </div>
 
   <div class="section-header" style="margin-top:8px; margin-bottom:10px;">
@@ -6546,6 +6546,41 @@ document.addEventListener('visibilitychange', function () {
     loadData();
   }
 });
+
+function getLinkPenilaianGuru() {
+  return window.location.href.split('#')[0] + '#penilaian';
+}
+
+function sharePenilaianGuru() {
+  const link = getLinkPenilaianGuru();
+  const pesan =
+    `Assalamu'alaikum warahmatullahi wabarakatuh.\n\n` +
+    `Bapak/Ibu Guru, mohon izin membagikan tautan evaluasi terkait kebersihan dan kenyamanan area yang Bapak/Ibu rasakan.\n\n` +
+    `Pengisiannya singkat (sekitar 1–2 menit) melalui penilaian bintang (1–5) dan catatan opsional. Masukan Bapak/Ibu sangat berarti untuk membantu kami menjaga kebersihan serta kenyamanan lingkungan bersama.\n\n` +
+    `🔗 Link Form: ${link}\n\n` +
+    `🗓️ Batas pengisian: Paling lambat 3 hari kerja ke depan\n\n` +
+    `Terima kasih banyak atas waktu dan kerja samanya.`;
+
+  if (navigator.share) {
+    navigator.share({
+      title: 'Penilaian Kinerja Tim SABER',
+      text: pesan
+    }).catch(() => {});
+    return;
+  }
+
+  copyTextToClipboard(pesan).then((ok) => {
+    if (ok) {
+      showToast('LINK & PESAN DISALIN');
+    } else {
+      notifyAlert('Link Penilaian', link, 'info');
+    }
+  });
+}
+
+if (window.location.hash === '#penilaian') {
+  setTimeout(() => showPage('penilaian', false), 100);
+}
 
 loadData();
 </script>
