@@ -81,9 +81,13 @@
 
       if (!window.name || window.name.indexOf('saber_rollout_' + APP_VERSION) === -1) {
         try { window.name = 'saber_rollout_' + APP_VERSION; } catch (e) {}
+        var currentHash = window.location.hash || '';
         var url = new URL(window.location.href);
         url.searchParams.set('__saber_v', APP_VERSION);
         url.searchParams.set('__saber_t', String(Date.now()));
+        if (currentHash && !url.hash) {
+          url.hash = currentHash;
+        }
         Promise.all(cleanupTasks).then(function () {
           window.location.replace(url.toString());
         });
@@ -2437,7 +2441,13 @@ function showPage(id, pushHistory = true) {
 
 (function() {
   let homeGuard = false;
-  history.replaceState({ page: 'home', home: true }, '', window.location.href.split('#')[0] + '#home');
+  const initialHash = decodeURIComponent((window.location.hash || '').replace(/^#/, '')).trim();
+  const initialParam = new URLSearchParams(window.location.search).get('page') || '';
+  const initialTarget = (initialHash || initialParam).trim();
+
+  if (!initialTarget || initialTarget === 'home') {
+    history.replaceState({ page: 'home', home: true }, '', window.location.href.split('#')[0] + '#home');
+  }
 
   window.addEventListener('popstate', function() {
     const active = document.querySelector('.page.active');
@@ -6548,7 +6558,12 @@ document.addEventListener('visibilitychange', function () {
 });
 
 function getLinkPenilaianGuru() {
-  return window.location.href.split('#')[0] + '#penilaian';
+  const cleanUrl = new URL(window.location.href.split('#')[0]);
+  cleanUrl.searchParams.delete('__saber_v');
+  cleanUrl.searchParams.delete('__saber_t');
+  cleanUrl.searchParams.set('page', 'penilaian');
+  cleanUrl.hash = 'penilaian';
+  return cleanUrl.toString();
 }
 
 function sharePenilaianGuru() {
@@ -6564,7 +6579,8 @@ function sharePenilaianGuru() {
   if (navigator.share) {
     navigator.share({
       title: 'Penilaian Kinerja Tim SABER',
-      text: pesan
+      text: pesan,
+      url: link
     }).catch(() => {});
     return;
   }
@@ -6584,10 +6600,24 @@ const VALID_PAGES = [
   'penilaian', 'pengaturan'
 ];
 
-function applyHashPage() {
+function getRequestedPage() {
   const hashName = decodeURIComponent((window.location.hash || '').replace(/^#/, '')).trim();
   if (hashName && VALID_PAGES.includes(hashName)) {
-    showPage(hashName, false);
+    return hashName;
+  }
+  try {
+    const paramName = (new URLSearchParams(window.location.search).get('page') || '').trim();
+    if (paramName && VALID_PAGES.includes(paramName)) {
+      return paramName;
+    }
+  } catch (e) {}
+  return '';
+}
+
+function applyHashPage() {
+  const targetPage = getRequestedPage();
+  if (targetPage) {
+    showPage(targetPage, false);
     return true;
   }
   return false;
@@ -6603,8 +6633,15 @@ initApp = function () {
   applyHashPage();
 };
 
-applyHashPage();
-loadData();
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', function () {
+    applyHashPage();
+    loadData();
+  });
+} else {
+  applyHashPage();
+  loadData();
+}
 </script>
 </body>
 </html>
