@@ -4729,44 +4729,74 @@ function downloadDataCSV(type) {
   }
 }
 
+function normalisasiNamaBarangRekap(rawStr) {
+  let teks = String(rawStr || '').replace(/\s+/g, ' ').trim();
+  if (!teks) return { namaBarang: '', qty: 0 };
+
+  let qty = 1;
+  let namaBersih = teks;
+
+  // Tangkap pola "... (3 pcs)", "... (2 Pcs)", atau "... (3)" di akhir string
+  const matchKurung = teks.match(/^(.*?)\s*\(\s*(\d+)\s*(?:pcs|pc|buah|unit|pak|pack|botol|roll|lembar)?\s*\)$/i);
+  if (matchKurung && matchKurung[1].trim()) {
+    namaBersih = matchKurung[1].trim();
+    qty = parseInt(matchKurung[2], 10) || 1;
+  }
+
+  namaBersih = namaBersih
+    .replace(/\s+/g, ' ')
+    .trim()
+    .split(' ')
+    .map(kata => {
+      if (!kata) return '';
+      if (kata.startsWith('[') || kata.endsWith(']')) return kata;
+      return kata.charAt(0).toUpperCase() + kata.slice(1).toLowerCase();
+    })
+    .join(' ');
+
+  return { namaBarang: namaBersih, qty };
+}
+
 function hitungRekapPengajuanTerpadu(dataList) {
-  let rekapPerAnggota = {};
-  let grandTotalBarang = {};
+  const rekapPerAnggota = {};
+  const grandTotalBarang = {};
+  const labelKanonic = {};
   let grandTotalSum = 0;
 
   (dataList || []).forEach(item => {
-    let nama = (item.Nama || item.nama || 'Tanpa Nama').trim().toUpperCase();
-    let area = (item.Area || item.area || '-').trim();
-    let keyAnggota = `${nama} (${area})`;
+    const nama = String(item.Nama || item.nama || 'Tanpa Nama').replace(/\s+/g, ' ').trim().toUpperCase();
+    const area = String(item.Area || item.area || '-').replace(/\s+/g, ' ').trim();
+    const keyAnggota = `${nama} (${area})`;
 
-    if (!rekapPerAnggota[keyAnggota]) rekapPerAnggota[keyAnggota] = {};
+    if (!rekapPerAnggota[keyAnggota]) {
+      rekapPerAnggota[keyAnggota] = {};
+    }
 
     let itemsToCheck = [];
-    if (item.BarangDanJumlah) {
+    if (item.BarangDanJumlah && String(item.BarangDanJumlah).trim() !== '') {
       itemsToCheck = String(item.BarangDanJumlah).split('||');
     } else {
-      for (let i = 1; i <= 6; i++) {
-        let val = item['Kebutuhan' + i] || item['kebutuhan' + i] || '';
-        if (val) itemsToCheck.push(val);
+      for (let i = 1; i <= 7; i++) {
+        const val = item['Kebutuhan' + i] || item['kebutuhan' + i] || '';
+        if (String(val).trim() !== '') itemsToCheck.push(val);
+      }
+      if (item.PermintaanKhusus && String(item.PermintaanKhusus).trim() !== '') {
+        itemsToCheck.push(item.PermintaanKhusus);
       }
     }
 
     itemsToCheck.forEach(rawStr => {
-      if (!rawStr) return;
-      let match = String(rawStr).match(/^(.*?)\s*\((\d+)\s*pcs\)$/i);
-      let namaBarang = String(rawStr).trim();
-      let qty = 1;
+      const { namaBarang, qty } = normalisasiNamaBarangRekap(rawStr);
+      if (!namaBarang || qty <= 0) return;
 
-      if (match) {
-        namaBarang = match[1].trim();
-        qty = parseInt(match[2], 10) || 1;
+      const keyBarang = namaBarang.toLowerCase();
+      if (!labelKanonic[keyBarang]) {
+        labelKanonic[keyBarang] = namaBarang;
       }
+      const namaFinal = labelKanonic[keyBarang];
 
-      let cleanNamaBarang = namaBarang.replace(/\s+\d+$/, '').trim();
-      if (!cleanNamaBarang) cleanNamaBarang = namaBarang;
-
-      rekapPerAnggota[keyAnggota][cleanNamaBarang] = (rekapPerAnggota[keyAnggota][cleanNamaBarang] || 0) + qty;
-      grandTotalBarang[cleanNamaBarang] = (grandTotalBarang[cleanNamaBarang] || 0) + qty;
+      rekapPerAnggota[keyAnggota][namaFinal] = (rekapPerAnggota[keyAnggota][namaFinal] || 0) + qty;
+      grandTotalBarang[namaFinal] = (grandTotalBarang[namaFinal] || 0) + qty;
       grandTotalSum += qty;
     });
   });
@@ -5229,10 +5259,10 @@ function renderIsiModalRekap() {
 
   let tabNavHTML = `
     <div style="display: flex; background: #e2e8f0; padding: 4px; border-radius: 12px; margin-bottom: 14px;">
-      <button onclick="switchTabRekap('kinerja')" style="flex:1; border:0; padding:9px 6px; border-radius:9px; font-size:11.5px; font-weight:800; cursor:pointer; transition:all 0.2s; display:flex; align-items:center; justify-content:center; gap:6px; ${tabRekapAktif === 'kinerja' ? 'background:#fff; color:var(--g); box-shadow:0 2px 5px rgba(0,0,0,0.08);' : 'background:transparent; color:var(--s);'}">
+      <button type="button" onclick="switchTabRekap('kinerja')" style="flex:1; border:0; padding:9px 6px; border-radius:9px; font-size:11.5px; font-weight:800; cursor:pointer; transition:all 0.2s; display:flex; align-items:center; justify-content:center; gap:6px; ${tabRekapAktif === 'kinerja' ? 'background:#fff; color:var(--g); box-shadow:0 2px 5px rgba(0,0,0,0.08);' : 'background:transparent; color:var(--s);'}">
         <i class="fa-solid fa-user-check"></i> Kinerja Anggota
       </button>
-      <button onclick="switchTabRekap('pengajuan')" style="flex:1; border:0; padding:9px 6px; border-radius:9px; font-size:11.5px; font-weight:800; cursor:pointer; transition:all 0.2s; display:flex; align-items:center; justify-content:center; gap:6px; ${tabRekapAktif === 'pengajuan' ? 'background:#fff; color:var(--g); box-shadow:0 2px 5px rgba(0,0,0,0.08);' : 'background:transparent; color:var(--s);'}">
+      <button type="button" onclick="switchTabRekap('pengajuan')" style="flex:1; border:0; padding:9px 6px; border-radius:9px; font-size:11.5px; font-weight:800; cursor:pointer; transition:all 0.2s; display:flex; align-items:center; justify-content:center; gap:6px; ${tabRekapAktif === 'pengajuan' ? 'background:#fff; color:var(--g); box-shadow:0 2px 5px rgba(0,0,0,0.08);' : 'background:transparent; color:var(--s);'}">
         <i class="fa-solid fa-boxes-packing"></i> Bahan & Alat
       </button>
     </div>
