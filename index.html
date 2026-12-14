@@ -13,9 +13,9 @@
                viewport-fit=cover">
 
 <title>NIIS • General Affair - Portal Kebersihan</title>
-<meta name="saber-app-version" content="2.6.2">
-<meta name="saber-css-version" content="2.6.2">
-<meta name="saber-js-version" content="2.6.2">
+<meta name="saber-app-version" content="2.6.3">
+<meta name="saber-css-version" content="2.6.3">
+<meta name="saber-js-version" content="2.6.3">
 
 <!-- Meminta browser memvalidasi HTML terbaru -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -34,7 +34,7 @@
 <script>
 (function () {
   'use strict';
-  var APP_VERSION = '2.6.2';
+  var APP_VERSION = '2.6.3';
   var VERSION_KEY = 'timSaberAppVersion';
   var CACHE_DATA_KEY = 'timSaberCacheData_v67';
 
@@ -101,10 +101,10 @@
 </script>
 
 <link rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css?v=2.6.2">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11?v=2.6.2"></script>
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css?v=2.6.3">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11?v=2.6.3"></script>
 
-<style data-saber-css-version="2.6.2">
+<style data-saber-css-version="2.6.3">
 /* SABER CSS VERSION: 2.6.1 - MODERN UI REFRESH */
 :root{
   --g:#059669;
@@ -1397,7 +1397,44 @@ html, body{
   .header { padding: 16px 24px; }
   .content { padding: 20px 24px; }
   .menu { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px; }
-  .berita-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+
+  /* Berita responsif di tablet & laptop */
+  .berita-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+
+  .berita-list .artikel-card:only-child {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(300px, 42%) 1fr;
+    align-items: stretch;
+  }
+
+  .berita-list .artikel-card:only-child .artikel-gallery {
+    padding: 16px 0 16px 16px;
+    justify-content: flex-start;
+  }
+
+  .berita-list .artikel-card:only-child .artikel-gallery-main {
+    aspect-ratio: 4/3;
+    max-height: 260px;
+  }
+
+  .berita-list .artikel-card:only-child .artikel-body {
+    padding: 16px 18px;
+    justify-content: space-between;
+  }
+
+  .artikel-gallery-main {
+    max-height: 220px;
+  }
+
+  .artikel-gallery-thumbs {
+    grid-template-columns: repeat(auto-fill, minmax(76px, 92px));
+  }
 
   #laporHistoryContainer, 
   #pengaduanListFull, 
@@ -1412,13 +1449,25 @@ html, body{
   }
 
   .home-info-card, .home-pengaduan-card { margin-bottom: 0; }
-  #homeInfoBox, #homePengaduanBox { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  #homeInfoBox, #homePengaduanBox {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  /* Jika Kegiatan Hari Ini hanya 1 atau ganjil terakhir, melebar penuh agar rapi */
+  #homeInfoBox .home-info-card:only-child,
+  #homeInfoBox > .card:only-child,
+  #homeInfoBox .home-info-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
   .jadwal-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
   #pengajuan .card, #pengaduan .card { max-width: 700px; margin: 0 auto 16px; }
 
-  .nav-wrapper { max-width: 720px; width: 100%; margin: 0 auto; }
+  .nav-wrapper { max-width: 760px; width: 100%; margin: 0 auto; }
   .nav { justify-content: center; gap: 10px; padding: 6px 12px; }
-  .nav a { max-width: 140px; font-size: 11.5px; flex-direction: row; gap: 8px; padding: 8px 12px; }
+  .nav a { max-width: 145px; font-size: 11.5px; flex-direction: row; gap: 8px; padding: 8px 12px; }
 }
 </style>
 </head>
@@ -2107,8 +2156,8 @@ html, body{
   </div>
 </div>
 
-<script data-saber-js-version="2.6.2">
-// SABER JAVASCRIPT VERSION: 2.6.2
+<script data-saber-js-version="2.6.3">
+// SABER JAVASCRIPT VERSION: 2.6.3
 function notifyAlert(title, text, icon = 'warning') {
   if (typeof Swal !== 'undefined') {
     Swal.fire({
