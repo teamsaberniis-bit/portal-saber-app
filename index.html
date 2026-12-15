@@ -13,9 +13,9 @@
                viewport-fit=cover">
 
 <title>NIIS • General Affair - Portal Kebersihan</title>
-<meta name="saber-app-version" content="2.6.4">
-<meta name="saber-css-version" content="2.6.4">
-<meta name="saber-js-version" content="2.6.4">
+<meta name="saber-app-version" content="2.6.6">
+<meta name="saber-css-version" content="2.6.6">
+<meta name="saber-js-version" content="2.6.6">
 
 <!-- Meminta browser memvalidasi HTML terbaru -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -34,7 +34,7 @@
 <script>
 (function () {
   'use strict';
-  var APP_VERSION = '2.6.4';
+  var APP_VERSION = '2.6.6';
   var VERSION_KEY = 'timSaberAppVersion';
   var CACHE_DATA_KEY = 'timSaberCacheData_v67';
 
@@ -105,10 +105,10 @@
 </script>
 
 <link rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css?v=2.6.4">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11?v=2.6.4"></script>
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css?v=2.6.6">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11?v=2.6.6"></script>
 
-<style data-saber-css-version="2.6.4">
+<style data-saber-css-version="2.6.6">
 /* SABER CSS VERSION: 2.6.1 - MODERN UI REFRESH */
 :root{
   --g:#059669;
@@ -1443,6 +1443,7 @@ html, body{
   #laporHistoryContainer, 
   #pengaduanListFull, 
   #penilaianListFull, 
+  #hasilPenilaianCvList,
   #pengajuanListFull, 
   #infoList, 
   #lemburPageList, 
@@ -1473,6 +1474,239 @@ html, body{
   .nav { justify-content: center; gap: 10px; padding: 6px 12px; }
   .nav a { max-width: 145px; font-size: 11.5px; flex-direction: row; gap: 8px; padding: 8px 12px; }
 }
+
+/* MODEL CV HASIL PENILAIAN ANGGOTA */
+.cv-score-card {
+  background: #fff;
+  border: 1px solid var(--b);
+  border-radius: 18px;
+  padding: 14px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: stretch;
+  gap: 13px;
+  position: relative;
+  overflow: hidden;
+}
+
+.cv-score-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 4px;
+  background: linear-gradient(180deg, #059669, #10b981);
+}
+
+.cv-left {
+  width: 112px;
+  flex: 0 0 112px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-right: 11px;
+  border-right: 1px dashed var(--b);
+  justify-content: center;
+}
+
+.cv-avatar {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+  color: var(--gd);
+  border: 2px solid #a7f3d0;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 800;
+  overflow: hidden;
+  margin-bottom: 7px;
+  box-shadow: 0 4px 10px rgba(5, 150, 105, 0.14);
+}
+
+.cv-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cv-name {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--t);
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+.cv-area {
+  margin-top: 4px;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--gd);
+  background: var(--gl);
+  border: 1px solid #a7f3d0;
+  padding: 2px 7px;
+  border-radius: 999px;
+  line-height: 1.2;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cv-right {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cv-score-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cv-score-big {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--t);
+  line-height: 1.1;
+}
+
+.cv-score-big small {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--s);
+}
+
+.cv-predikat-badge {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.cv-aspects-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.cv-aspect-pill {
+  background: #f8fafc;
+  border: 1px solid var(--b);
+  border-radius: 9px;
+  padding: 5px 7px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 10px;
+  color: var(--s);
+  font-weight: 700;
+}
+
+.cv-aspect-pill b {
+  color: var(--t);
+  font-size: 10.5px;
+}
+
+.cv-notes-box {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cv-notes-title {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--gd);
+  text-transform: uppercase;
+  letter-spacing: 0.25px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cv-note-item {
+  background: #ffffff;
+  border: 1px solid #dcfce7;
+  border-radius: 7px;
+  padding: 5px 7px;
+  font-size: 10px;
+  color: #334155;
+  line-height: 1.38;
+}
+
+.cv-note-meta {
+  font-size: 9px;
+  font-weight: 800;
+  color: var(--g);
+  margin-bottom: 1px;
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.cv-meta-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 9.5px;
+  color: var(--s);
+  font-weight: 700;
+  border-top: 1px dashed var(--b);
+  padding-top: 6px;
+}
+
+@media (min-width: 768px) {
+  .cv-score-card {
+    margin-bottom: 0;
+  }
+}
+
+
+.cv-count-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--gl);
+  color: var(--gd);
+  border: 1px solid #a7f3d0;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.cv-count-btn:active {
+  transform: scale(0.96);
+  background: #d1fae5;
+}
+.cv-count-btn.is-empty {
+  background: #f1f5f9;
+  color: var(--s);
+  border-color: var(--b);
+  cursor: default;
+}
+
 </style>
 </head>
 
@@ -1529,10 +1763,6 @@ html, body{
     </div>
   </div>
 </div>
-
-<audio id="notifSound" preload="auto">
-  <source src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" type="audio/mpeg">
-</audio>
 
 <div id="toastNotification">
   <i class="fa-solid fa-circle-check" style="color:#34d399;"></i>
@@ -1620,9 +1850,9 @@ html, body{
         <div class="ico b"><i class="fa-solid fa-chart-pie"></i></div>
         <span class="lbl">Rekap</span>
       </a>
-      <a class="mi" onclick="showPage('penilaian')">
-        <div class="ico o"><i class="fa-solid fa-star-half-stroke"></i></div>
-        <span class="lbl">Penilaian</span>
+      <a class="mi" onclick="showPage('hasil_penilaian')">
+        <div class="ico o"><i class="fa-solid fa-award"></i></div>
+        <span class="lbl">Hasil Nilai</span>
       </a>
       <a class="mi" onclick="bukaPengaturanPJ()">
         <div class="ico" style="background:linear-gradient(145deg, #f1f5f9, #e2e8f0); color:#334155; border-color:#cbd5e1;">
@@ -1745,14 +1975,72 @@ html, body{
   <div id="pengaduanListFull"></div>
 </section>
 
-<!-- PENILAIAN ANGGOTA OLEH GURU AREA -->
-<section id="penilaian" class="page">
+<!-- HALAMAN HASIL PENILAIAN (MODEL CV) & RIWAYAT PENILAIAN -->
+<section id="hasil_penilaian" class="page">
   <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
     <button class="back" style="margin:0;" onclick="showPage('home')">← Beranda</button>
+    <span id="totalPenilaianBadge" style="background:var(--gl); color:var(--gd); font-size:10.5px; font-weight:800; padding:5px 11px; border-radius:20px; border:1px solid #a7f3d0;">
+      0 Penilaian Masuk
+    </span>
   </div>
 
   <div class="section-header" style="margin-top:8px; margin-bottom:10px;">
-    <div class="section" style="margin:0;"><i class="fa-solid fa-star-half-stroke" style="color:var(--g);"></i> Penilaian Kinerja Anggota</div>
+    <div class="section" style="margin:0;"><i class="fa-solid fa-id-card-clip" style="color:var(--g);"></i> Hasil Penilaian Anggota</div>
+  </div>
+
+  <!-- Filter Area untuk Hasil & Riwayat Penilaian -->
+  <div class="card" style="padding:12px 14px; border-radius:16px; margin-bottom:12px;">
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <div style="font-size:11.5px; font-weight:800; color:var(--t); display:flex; align-items:center; gap:6px;">
+        <i class="fa-solid fa-filter" style="color:var(--g);"></i> Filter Area
+      </div>
+      <select class="form-select" id="filterAreaHasilPenilaian" onchange="renderHasilPenilaianPage()" style="flex:1; min-width:165px; min-height:38px; padding:7px 11px; font-size:12px;">
+        <option value="ALL">Semua Area</option>
+      </select>
+    </div>
+    <div id="ringkasanSkorPenilaianBar" style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--b); display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:10.5px; color:var(--s); font-weight:700;">
+      <span>Rata-rata Skor Terfilter: <b id="rataSkorTerfilterText" style="color:var(--gd);">- / 5.00</b></span>
+      <span>Anggota Dinilai: <b id="jumlahAnggotaDinilaiText" style="color:var(--t);">0 Anggota</b></span>
+    </div>
+  </div>
+
+  <!-- Daftar Kartu Model CV (Foto Profil, Nama, Area + Nilai di Sampingnya) -->
+  <div id="hasilPenilaianCvList"></div>
+
+  <!-- Riwayat Penilaian Masuk -->
+  <div class="section-header" style="margin-top:18px;">
+    <div class="section" style="margin:0;"><i class="fa-solid fa-clock-rotate-left" style="color:var(--o);"></i> Riwayat Penilaian</div>
+  </div>
+  <div id="penilaianListFull"></div>
+</section>
+
+
+<!-- HALAMAN DETAIL SEMUA PENILAIAN PER ANGGOTA -->
+<section id="detail_penilaian_anggota" class="page">
+  <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+    <button class="back" style="margin:0;" onclick="showPage('hasil_penilaian')">← Kembali ke Hasil Nilai</button>
+    <span id="detailPenilaianCountBadge" style="background:var(--gl); color:var(--gd); font-size:10.5px; font-weight:800; padding:5px 11px; border-radius:20px; border:1px solid #a7f3d0;">
+      0x Dinilai
+    </span>
+  </div>
+  <div id="detailPenilaianAnggotaHeader"></div>
+  <div class="section-header" style="margin-top:14px; margin-bottom:10px;">
+    <div class="section" style="margin:0;"><i class="fa-solid fa-list-check" style="color:var(--g);"></i> Semua Riwayat Penilaian Anggota</div>
+  </div>
+  <div id="detailPenilaianAnggotaList"></div>
+</section>
+
+<!-- FORM PENILAIAN ANGGOTA (UNTUK AKSES LINK GURU ?page=penilaian) -->
+<section id="penilaian" class="page">
+  <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+    <button class="back" style="margin:0;" onclick="showPage('home')">← Beranda</button>
+    <button type="button" onclick="showPage('hasil_penilaian')" style="background:var(--gl); color:var(--gd); border:1px solid #a7f3d0; padding:6px 12px; border-radius:20px; font-size:11px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+      <i class="fa-solid fa-award"></i> Lihat Hasil Nilai
+    </button>
+  </div>
+
+  <div class="section-header" style="margin-top:8px; margin-bottom:10px;">
+    <div class="section" style="margin:0;"><i class="fa-solid fa-star-half-stroke" style="color:var(--g);"></i> Form Penilaian Kinerja Anggota</div>
     <span id="previewSkorRata" style="background:var(--gl); color:var(--gd); font-size:11px; font-weight:800; padding:5px 11px; border-radius:20px; border:1px solid #a7f3d0;">
       Skor: - / 5.0
     </span>
@@ -1782,16 +2070,16 @@ html, body{
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin-top:6px;">
       <div>
         <div class="form-label">Nama Guru Penilai <span style="color:#dc2626;">*</span></div>
-        <input class="form-input" id="penilaiGuruNama" placeholder="">
+        <input class="form-input" id="penilaiGuruNama" placeholder="Tuliskan nama guru penilai">
       </div>
       <div>
         <div class="form-label">Jabatan/unit/kelas</div>
-        <input class="form-input" id="penilaiGuruJabatan" placeholder="">
+        <input class="form-input" id="penilaiGuruJabatan" placeholder="Contoh: Wali Kelas 3A / Guru SD 1">
       </div>
     </div>
   </div>
 
-  <!-- BLOK 2: 5 RANGKAIAN KRITERIA PENILAIAN -->
+  <!-- BLOK 2: 4 ASPEK PENILAIAN -->
   <div class="card" style="padding:16px; border-radius:18px;">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; border-bottom:1px solid var(--b); padding-bottom:8px;">
       <div>
@@ -1875,7 +2163,6 @@ html, body{
         <input type="hidden" id="nilaiRespon" value="">
         <div id="descNilaiRespon" style="font-size:10.5px; color:var(--s); font-weight:600; margin-top:6px;">Pilih skor 1 s.d. 5</div>
       </div>
-
     </div>
 
     <div class="form-label" style="margin-top:14px;">Catatan, Apresiasi, atau Masukan Guru (Opsional)</div>
@@ -1890,11 +2177,6 @@ html, body{
       </button>
     </div>
   </div>
-
-  <div class="section-header" style="margin-top:16px;">
-    <div class="section" style="margin:0;">Riwayat Penilaian</div>
-  </div>
-  <div id="penilaianListFull"></div>
 </section>
 
 <!-- HALAMAN PENGATURAN KHUSUS PJ -->
@@ -2020,17 +2302,33 @@ html, body{
     <button type="button" onclick="gantiSandiPengaturanPJ()" class="btn" style="background:#0f172a;">Simpan Kata Sandi Baru</button>
   </div>
 
-  <!-- SHARE LINK PENILAIAN GURU (KHUSUS PENGATURAN TERKUNCI) -->
+  <!-- 4B. FOLDER PENILAIAN KINERJA ANGGOTA (KHUSUS PENGATURAN TERKUNCI) -->
   <div class="card">
-    <div style="font-size:12px; font-weight:800; color:var(--gd); text-transform:uppercase; margin-bottom:8px; border-bottom:1px solid var(--b); padding-bottom:6px;">
-      <i class="fa-solid fa-share-nodes"></i> Bagikan Link Penilaian ke Guru
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; border-bottom:1px solid var(--b); padding-bottom:6px;">
+      <div style="font-size:12px; font-weight:800; color:var(--gd); text-transform:uppercase;">
+        <i class="fa-solid fa-star-half-stroke"></i> Folder Penilaian Kinerja Anggota
+      </div>
+      <span id="pjFolderPenilaianCount" style="background:var(--gl); color:var(--gd); border:1px solid #a7f3d0; font-size:10px; font-weight:800; padding:2px 8px; border-radius:999px;">0 Data</span>
     </div>
     <div style="font-size:11px; color:var(--s); margin-bottom:10px; line-height:1.45;">
-      Tautan form penilaian kinerja anggota khusus dibagikan oleh PJ agar tidak sembarangan disebar.
+      Kelola penilaian anggota per area: buka form penilaian guru, tinjau rekap nilai model CV &amp; riwayat, salin tautan langsung, atau bagikan pesan undangan ke guru.
     </div>
-    <button type="button" onclick="sharePenilaianGuru()" class="btn" style="margin-top:0; background:linear-gradient(135deg, #059669, #10b981);">
-      <i class="fa-solid fa-share-nodes" style="margin-right:6px;"></i> Share ke Guru
-    </button>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+      <button type="button" onclick="showPage('penilaian')" class="btn" style="margin-top:0; font-size:11.5px; min-height:44px; background:linear-gradient(135deg, #ea580c, #f97316); box-shadow:0 6px 16px -3px rgba(249,115,22,0.35);">
+        <i class="fa-solid fa-pen-to-square" style="margin-right:5px;"></i> Buka Form Nilai
+      </button>
+      <button type="button" onclick="showPage('hasil_penilaian')" class="btn" style="margin-top:0; font-size:11.5px; min-height:44px; background:#0f172a; box-shadow:none;">
+        <i class="fa-solid fa-id-card-clip" style="margin-right:5px;"></i> Hasil &amp; Riwayat
+      </button>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <button type="button" onclick="salinLinkPenilaianGuru()" class="btn" style="margin-top:0; font-size:11.5px; min-height:42px; background:#fff; color:var(--t); border:1.5px solid var(--b); box-shadow:none;">
+        <i class="fa-regular fa-copy" style="margin-right:5px; color:var(--g);"></i> Salin Link Form
+      </button>
+      <button type="button" onclick="sharePenilaianGuru()" class="btn" style="margin-top:0; font-size:11.5px; min-height:42px; background:linear-gradient(135deg, #059669, #10b981);">
+        <i class="fa-solid fa-share-nodes" style="margin-right:5px;"></i> Share ke Guru
+      </button>
+    </div>
   </div>
 
   <!-- 3B. KELOLA BERITA ARTIKEL (KHUSUS PENGATURAN TERKUNCI) -->
@@ -2170,8 +2468,8 @@ html, body{
   </div>
 </div>
 
-<script data-saber-js-version="2.6.4">
-// SABER JAVASCRIPT VERSION: 2.6.4
+<script data-saber-js-version="2.6.6">
+// SABER JAVASCRIPT VERSION: 2.6.6
 function notifyAlert(title, text, icon = 'warning') {
   if (typeof Swal !== 'undefined') {
     Swal.fire({
@@ -2497,31 +2795,55 @@ function pingOnlineStatus() {
   }).catch(() => {});
 }
 
+let _pengajuanInitialized = false;
+let _isFetchingDashboard = false;
+
+function fetchWithTimeout(url, options = {}, timeoutMs = 12000) {
+  if (typeof AbortController === 'undefined') return fetch(url, options);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  return fetch(url, Object.assign({}, options, { signal: controller.signal }))
+    .finally(() => clearTimeout(timer));
+}
+
 function loadData() {
-  initPengajuanDinamis();
+  if (!_pengajuanInitialized) {
+    initPengajuanDinamis();
+    _pengajuanInitialized = true;
+  }
 
   const cachedData = localStorage.getItem('timSaberCacheData_v67');
-  if (cachedData) {
+  if (cachedData && !DB._hydratedFromCache) {
     try {
       DB = Object.assign(DB, JSON.parse(cachedData));
+      DB._hydratedFromCache = true;
       initApp();
     } catch (e) {}
   }
 
-  fetch(SCRIPT_URL + "?action=getDashboardData&t=" + new Date().getTime(), {
+  if (_isFetchingDashboard) return;
+  _isFetchingDashboard = true;
+
+  fetchWithTimeout(SCRIPT_URL + "?action=getDashboardData&t=" + Date.now(), {
     method: "GET",
     redirect: "follow"
-  })
+  }, 12000)
     .then(res => res.json())
     .then(d => {
+      _isFetchingDashboard = false;
       if (d) {
         const newStr = JSON.stringify(d);
+        const oldStr = localStorage.getItem('timSaberCacheData_v67') || '';
         DB = Object.assign(DB, d);
-        localStorage.setItem('timSaberCacheData_v67', newStr);
-        initApp();
+        if (newStr !== oldStr || !DB._initialRenderDone) {
+          localStorage.setItem('timSaberCacheData_v67', newStr);
+          DB._initialRenderDone = true;
+          initApp();
+        }
       }
     })
-    .catch(e => {
+    .catch(() => {
+      _isFetchingDashboard = false;
       loadDataFallback();
     });
 }
@@ -2602,7 +2924,7 @@ function updateActiveMemberForms() {
   const a = document.getElementById('headerAvatar');
   if (a) {
     let fotoUrl = formatImageUrl(m.Foto);
-    a.innerHTML = fotoUrl ? `<img src="${esc(fotoUrl)}" onerror="this.onerror=null; this.parentElement.innerHTML='${esc((m.Nama || 'D').charAt(0).toUpperCase())}';">` : esc((m.Nama || 'D').charAt(0).toUpperCase());
+    a.innerHTML = fotoUrl ? `<img src="${esc(fotoUrl)}" loading="lazy" decoding="async" onerror="this.onerror=null; this.parentElement.innerHTML='${esc((m.Nama || 'D').charAt(0).toUpperCase())}';">` : esc((m.Nama || 'D').charAt(0).toUpperCase());
   }
 
   const area = document.getElementById('headerArea');
@@ -2727,7 +3049,7 @@ function renderAnggotaList() {
       <div class="row" onclick="openAnggotaDetail(${i})">
         <div class="pic">
           ${fotoUrl 
-            ? `<img src="${esc(fotoUrl)}" onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='grid';">
+            ? `<img src="${esc(fotoUrl)}" loading="lazy" decoding="async" onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='grid';">
                <span style="display:none; width:100%; height:100%; place-items:center; font-weight:800; background:var(--gl); color:var(--g);">${inisial}</span>`
             : `<span style="display:grid; width:100%; height:100%; place-items:center; font-weight:800; background:var(--gl); color:var(--g);">${inisial}</span>`
           }
@@ -2842,7 +3164,7 @@ const idKaryawan = m.IdKaryawan || m.id_karyawan || m.IDKaryawan || '-';
     <div class="anggota-detail-head">
       <div class="detail-pic">
         ${fotoUrl 
-          ? `<img src="${esc(fotoUrl)}" onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='grid';">
+          ? `<img src="${esc(fotoUrl)}" loading="lazy" decoding="async" onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='grid';">
              <span style="display:none; width:100%; height:100%; place-items:center; font-weight:800; background:var(--gl); color:var(--g);">${inisialDetail}</span>`
           : `<span style="display:grid; width:100%; height:100%; place-items:center; font-weight:800; background:var(--gl); color:var(--g);">${inisialDetail}</span>`
         }
@@ -3385,20 +3707,7 @@ function tutupDetailInformasi() {
 }
 
 function playNotifSound() {
-  try {
-    const audio = document.getElementById('notifSound');
-    if (audio) {
-      audio.currentTime = 0;
-      let playPromise = audio.play();
-      if (playPromise !== undefined) {
-        playPromise.catch(() => { playBeepSound(); });
-      }
-    } else {
-      playBeepSound();
-    }
-  } catch (e) {
-    playBeepSound();
-  }
+  playBeepSound();
 }
 
 function playBeepSound() {
@@ -3466,7 +3775,6 @@ function itemDateFormatter(val) {
 
 function renderPengaduanPage() {
   const allList = [...(DB.pengaduan || [])].sort((a, b) => parseDateVal(b) - parseDateVal(a));
-  const h = document.getElementById('homePengaduanBox');
   const f = document.getElementById('pengaduanListFull');
   const empty = '<div class="card"><p class="muted">Belum ada pengaduan.</p></div>';
 
@@ -5252,18 +5560,6 @@ function bukaModalRekap() {
   });
 }
 
-function hitungHariKerjaBulanIni(tahun, bulan) {
-  let totalHari = new Date(tahun, bulan + 1, 0).getDate();
-  let hariKerja = 0;
-  for (let d = 1; d <= totalHari; d++) {
-    let dayOfWeek = new Date(tahun, bulan, d).getDay();
-    if (dayOfWeek !== 0 && dayOfWeek !== 6) {
-      hariKerja++;
-    }
-  }
-  return hariKerja;
-}
-
 function renderIsiModalRekap() {
   const container = document.getElementById('swalRekapContainer');
   if (!container) return;
@@ -6473,19 +6769,259 @@ function kirimPenilaian() {
   });
 }
 
-function renderPenilaianPage() {
-  populateAreaPenilaianOptions();
+function populateFilterAreaHasilPenilaian() {
+  const filterSel = document.getElementById('filterAreaHasilPenilaian');
+  if (!filterSel) return;
 
+  const prevVal = filterSel.value || 'ALL';
+  const areaSet = new Set();
+
+  getAnggotaNonPJ().forEach(m => {
+    const a = String(m.Area || '').trim();
+    if (a) areaSet.add(a);
+  });
+  (DB.penilaian || []).forEach(p => {
+    const a = String(p.Area || '').trim();
+    if (a) areaSet.add(a);
+  });
+
+  const sortedAreas = Array.from(areaSet).sort((a, b) => a.localeCompare(b, 'id'));
+  filterSel.innerHTML = '<option value="ALL">Semua Area</option>' +
+    sortedAreas.map(ar => `<option value="${esc(ar)}">${esc(ar)}</option>`).join('');
+
+  if (prevVal === 'ALL' || sortedAreas.includes(prevVal)) {
+    filterSel.value = prevVal;
+  } else {
+    filterSel.value = 'ALL';
+  }
+}
+
+function renderHasilPenilaianPage() {
+  const cvListBox = document.getElementById('hasilPenilaianCvList');
   const listBox = document.getElementById('penilaianListFull');
-  if (!listBox) return;
+  const badgeTotal = document.getElementById('totalPenilaianBadge');
+  const filterArea = (document.getElementById('filterAreaHasilPenilaian')?.value || 'ALL').trim();
 
-  const list = [...(DB.penilaian || [])].sort((a, b) => parseDateVal(b) - parseDateVal(a));
-  if (!list.length) {
+  const allPenilaian = [...(DB.penilaian || [])].sort((a, b) => parseDateVal(b) - parseDateVal(a));
+  updateFolderPenilaianSummaryPJ(allPenilaian.length);
+
+  const filteredPenilaian = filterArea === 'ALL'
+    ? allPenilaian
+    : allPenilaian.filter(p => String(p.Area || '').trim().toLowerCase() === filterArea.toLowerCase());
+
+  if (badgeTotal) {
+    badgeTotal.textContent = `${filteredPenilaian.length} Penilaian Masuk`;
+  }
+
+  const rataTextEl = document.getElementById('rataSkorTerfilterText');
+  const jumlahDinilaiEl = document.getElementById('jumlahAnggotaDinilaiText');
+  if (rataTextEl) {
+    if (!filteredPenilaian.length) {
+      rataTextEl.textContent = '- / 5.00';
+    } else {
+      const sumRata = filteredPenilaian.reduce((acc, r) => {
+        const v1 = Number(r.SkorKebersihanKelas || 0);
+        const v2 = Number(r.SkorKebersihanToilet || 0);
+        const v3 = Number(r.SkorKetelitian || 0);
+        const v4 = Number(r.SkorSikapPelayanan || 0);
+        return acc + Number(r.RataRata || ((v1 + v2 + v3 + v4) / 4) || 0);
+      }, 0);
+      rataTextEl.textContent = `${(sumRata / filteredPenilaian.length).toFixed(2)} / 5.00`;
+    }
+  }
+  if (jumlahDinilaiEl) {
+    const uniqueAnggota = new Set(
+      filteredPenilaian.map(r => String(r.NamaAnggota || r.Nama || '').trim().toLowerCase()).filter(Boolean)
+    );
+    jumlahDinilaiEl.textContent = `${uniqueAnggota.size} Anggota`;
+  }
+
+  // Bangun profil ringkasan ala CV per anggota (Foto Profil, Nama, Area + Nilai di sampingnya)
+  if (cvListBox) {
+    const anggotaList = getAnggotaNonPJ().filter(m =>
+      filterArea === 'ALL' || String(m.Area || '').trim().toLowerCase() === filterArea.toLowerCase()
+    );
+
+    // Sertakan nama anggota dari riwayat penilaian jika belum tercatat di DB.anggota
+    const memberMap = new Map();
+    anggotaList.forEach(m => {
+      const key = String(m.Nama || '').trim().toLowerCase();
+      if (key) {
+        memberMap.set(key, {
+          nama: String(m.Nama || '-').trim(),
+          area: String(m.Area || 'Umum').trim(),
+          foto: formatImageUrl(m.Foto || '')
+        });
+      }
+    });
+
+    filteredPenilaian.forEach(p => {
+      const rawNama = String(p.NamaAnggota || p.Nama || '').trim();
+      const key = rawNama.toLowerCase();
+      if (key && !memberMap.has(key)) {
+        memberMap.set(key, {
+          nama: rawNama,
+          area: String(p.Area || 'Umum').trim(),
+          foto: ''
+        });
+      }
+    });
+
+    const profiles = Array.from(memberMap.values()).map(prof => {
+      const records = allPenilaian.filter(p =>
+        String(p.NamaAnggota || p.Nama || '').trim().toLowerCase() === prof.nama.toLowerCase()
+      );
+      const count = records.length;
+      if (!count) {
+        return {
+          ...prof,
+          count: 0,
+          avg: 0,
+          s1: 0,
+          s2: 0,
+          s3: 0,
+          s4: 0
+        };
+      }
+
+      let sum1 = 0, sum2 = 0, sum3 = 0, sum4 = 0, sumRata = 0;
+      const notes = [];
+      records.forEach(r => {
+        const v1 = Number(r.SkorKebersihanKelas || 0);
+        const v2 = Number(r.SkorKebersihanToilet || 0);
+        const v3 = Number(r.SkorKetelitian || 0);
+        const v4 = Number(r.SkorSikapPelayanan || 0);
+        const vr = Number(r.RataRata || ((v1 + v2 + v3 + v4) / 4) || 0);
+        sum1 += v1;
+        sum2 += v2;
+        sum3 += v3;
+        sum4 += v4;
+        sumRata += vr;
+
+        const teksCatatan = String(r.Catatan || r.catatan || '').trim();
+        if (teksCatatan) {
+          notes.push({
+            teks: teksCatatan,
+            penilai: String(r.NamaPenilai || r.Penilai || 'Guru').trim(),
+            jabatan: String(r.JabatanPenilai || '').trim(),
+            skor: vr.toFixed(1),
+            waktu: itemDateFormatter(r['Waktu System'] || extractDisplayDate(r))
+          });
+        }
+      });
+
+      return {
+        ...prof,
+        count,
+        avg: sumRata / count,
+        s1: sum1 / count,
+        s2: sum2 / count,
+        s3: sum3 / count,
+        s4: sum4 / count,
+        notes
+      };
+    });
+
+    // Urutkan anggota yang sudah dinilai di atas (skor tertinggi dulu), diikuti yang belum dinilai
+    profiles.sort((a, b) => {
+      if (b.count === 0 && a.count > 0) return -1;
+      if (a.count === 0 && b.count > 0) return 1;
+      if (b.avg !== a.avg) return b.avg - a.avg;
+      return a.nama.localeCompare(b.nama, 'id');
+    });
+
+    if (!profiles.length) {
+      cvListBox.innerHTML = '<div class="card" style="grid-column:1/-1;"><p class="muted">Belum ada data anggota pada area ini.</p></div>';
+    } else {
+      cvListBox.innerHTML = profiles.map(item => {
+        const inisial = esc((item.nama || 'A').charAt(0).toUpperCase());
+        const pred = item.count > 0
+          ? getPredikatPenilaian(item.avg)
+          : { label: 'Belum Ada Nilai', bg: '#f1f5f9', color: '#64748b', border: '#cbd5e1' };
+
+        const skorUtama = item.count > 0 ? item.avg.toFixed(2) : '-';
+        const s1Str = item.count > 0 ? item.s1.toFixed(1) : '-';
+        const s2Str = item.count > 0 ? item.s2.toFixed(1) : '-';
+        const s3Str = item.count > 0 ? item.s3.toFixed(1) : '-';
+        const s4Str = item.count > 0 ? item.s4.toFixed(1) : '-';
+
+        return `
+          <div class="cv-score-card">
+            <div class="cv-left">
+              <div class="cv-avatar">
+                ${item.foto
+                  ? `<img src="${esc(item.foto)}" alt="${esc(item.nama)}" onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='grid';">
+                     <span style="display:none; width:100%; height:100%; place-items:center; font-weight:800;">${inisial}</span>`
+                  : `<span style="display:grid; width:100%; height:100%; place-items:center; font-weight:800;">${inisial}</span>`
+                }
+              </div>
+              <div class="cv-name">${esc(item.nama)}</div>
+              <div class="cv-area" title="${esc(item.area)}">
+                <i class="fa-solid fa-location-dot"></i> ${esc(item.area)}
+              </div>
+            </div>
+
+            <div class="cv-right">
+              <div class="cv-score-top">
+                <div>
+                  <div style="font-size:9.5px; font-weight:800; color:var(--s); text-transform:uppercase; letter-spacing:0.3px;">Nilai Rata-Rata</div>
+                  <div class="cv-score-big">${skorUtama} <small>/ 5.0</small></div>
+                </div>
+                <span class="cv-predikat-badge" style="background:${pred.bg}; color:${pred.color}; border:1px solid ${pred.border};">
+                  ${esc(pred.label)}
+                </span>
+              </div>
+
+              <div class="cv-aspects-grid">
+                <div class="cv-aspect-pill"><span>Kebersihan Kelas</span><b>${s1Str}</b></div>
+                <div class="cv-aspect-pill"><span>Kebersihan Toilet</span><b>${s2Str}</b></div>
+                <div class="cv-aspect-pill"><span>Ketelitian</span><b>${s3Str}</b></div>
+                <div class="cv-aspect-pill"><span>Pelayanan</span><b>${s4Str}</b></div>
+              </div>
+
+              ${(item.notes && item.notes.length > 0) ? `
+                <div class="cv-notes-box">
+                  <div class="cv-notes-title">
+                    <i class="fa-solid fa-comment-dots"></i> Catatan Evaluasi (${item.notes.length})
+                  </div>
+                  ${item.notes.slice(0, 3).map(n => `
+                    <div class="cv-note-item">
+                      <div class="cv-note-meta">
+                        <span>${esc(n.penilai)}${n.jabatan ? ' • ' + esc(n.jabatan) : ''}</span>
+                        <span>★ ${esc(n.skor)}</span>
+                      </div>
+                      <div>“${esc(n.teks)}”</div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `
+                <div style="font-size:10px; color:var(--s); background:#f8fafc; border:1px dashed var(--b); border-radius:8px; padding:5px 8px;">
+                  <i class="fa-regular fa-comment"></i> ${item.count > 0 ? 'Belum ada catatan tertulis dari penilai.' : 'Belum ada catatan evaluasi.'}
+                </div>
+              `}
+
+              <div class="cv-meta-foot">
+                ${item.count > 0
+                  ? `<button type="button" class="cv-count-btn" onclick="openDetailPenilaianAnggota('${encodeURIComponent(item.nama)}', '${encodeURIComponent(item.area)}')"><i class="fa-solid fa-clipboard-check"></i> ${item.count}x Dinilai <i class="fa-solid fa-chevron-right" style="font-size:8.5px;"></i></button>`
+                  : `<span class="cv-count-btn is-empty"><i class="fa-regular fa-clipboard"></i> 0x Dinilai</span>`
+                }
+                <span>${item.count > 0 ? 'Klik untuk detail' : 'Menunggu Evaluasi'}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  // Render Riwayat Penilaian per entri
+  if (!listBox) return;
+  if (!filteredPenilaian.length) {
     listBox.innerHTML = '<div class="card" style="grid-column:1/-1;"><p class="muted">Belum ada riwayat penilaian kinerja anggota.</p></div>';
     return;
   }
 
-  listBox.innerHTML = list.map(item => {
+  listBox.innerHTML = filteredPenilaian.map(item => {
     const namaAnggota = item.NamaAnggota || item.Nama || '-';
     const area = item.Area || '-';
     const penilai = item.NamaPenilai || item.Penilai || 'Guru';
@@ -6516,8 +7052,8 @@ function renderPenilaianPage() {
         </div>
 
         <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:6px; background:#f8fafc; border:1px solid var(--b); padding:9px; border-radius:12px; font-size:10.5px;">
-          <div>Kelas: <b style="color:var(--t);">${s1}/5</b></div>
-          <div>Toilet: <b style="color:var(--t);">${s2}/5</b></div>
+          <div>Kebersihan Kelas: <b style="color:var(--t);">${s1}/5</b></div>
+          <div>Kebersihan Toilet: <b style="color:var(--t);">${s2}/5</b></div>
           <div>Ketelitian: <b style="color:var(--t);">${s3}/5</b></div>
           <div>Sikap &amp; Pelayanan: <b style="color:var(--t);">${s4}/5</b></div>
         </div>
@@ -6535,6 +7071,36 @@ function renderPenilaianPage() {
       </div>
     `;
   }).join('');
+}
+
+function salinLinkPenilaianGuru() {
+  if (!isPengaturanUnlocked()) {
+    updateTampilanGerbangPengaturan();
+    notifyAlert("Akses Terkunci", "Silakan buka menu Pengaturan dan masukkan kata sandi terlebih dahulu.", "warning");
+    return;
+  }
+  const link = getLinkPenilaianGuru();
+  copyTextToClipboard(link).then((ok) => {
+    if (ok) {
+      showToast('LINK FORM DISALIN');
+    } else {
+      notifyAlert('Link Form Penilaian', link, 'info');
+    }
+  });
+}
+
+function updateFolderPenilaianSummaryPJ(totalRecords) {
+  const badge = document.getElementById('pjFolderPenilaianCount');
+  if (badge) {
+    badge.textContent = `${Number(totalRecords) || 0} Data`;
+  }
+}
+
+function renderPenilaianPage() {
+  populateAreaPenilaianOptions();
+  populateFilterAreaHasilPenilaian();
+  renderHasilPenilaianPage();
+  updateFolderPenilaianSummaryPJ((DB.penilaian || []).length);
 }
 
 
@@ -6609,10 +7175,139 @@ function sharePenilaianGuru() {
   });
 }
 
+
+function openDetailPenilaianAnggota(encodedNama, encodedArea) {
+  const namaTarget = decodeURIComponent(encodedNama || '').trim();
+  const areaTarget = decodeURIComponent(encodedArea || '').trim();
+  if (!namaTarget) return;
+
+  const allPenilaian = [...(DB.penilaian || [])].sort((a, b) => parseDateVal(b) - parseDateVal(a));
+  const records = allPenilaian.filter(p =>
+    String(p.NamaAnggota || p.Nama || '').trim().toLowerCase() === namaTarget.toLowerCase()
+  );
+
+  const memberObj = (DB.anggota || []).find(m =>
+    String(m.Nama || '').trim().toLowerCase() === namaTarget.toLowerCase()
+  );
+  const areaDisplay = areaTarget || (memberObj && memberObj.Area) || (records[0] && records[0].Area) || 'Umum';
+  const fotoUrl = memberObj ? formatImageUrl(memberObj.Foto || '') : '';
+  const inisial = esc(namaTarget.charAt(0).toUpperCase());
+
+  const countBadge = document.getElementById('detailPenilaianCountBadge');
+  if (countBadge) countBadge.textContent = `${records.length}x Dinilai`;
+
+  let sum1 = 0, sum2 = 0, sum3 = 0, sum4 = 0, sumRata = 0;
+  records.forEach(r => {
+    const v1 = Number(r.SkorKebersihanKelas || 0);
+    const v2 = Number(r.SkorKebersihanToilet || 0);
+    const v3 = Number(r.SkorKetelitian || 0);
+    const v4 = Number(r.SkorSikapPelayanan || 0);
+    const vr = Number(r.RataRata || ((v1 + v2 + v3 + v4) / 4) || 0);
+    sum1 += v1; sum2 += v2; sum3 += v3; sum4 += v4; sumRata += vr;
+  });
+
+  const nCount = records.length;
+  const avgAll = nCount ? (sumRata / nCount).toFixed(2) : '-';
+  const pred = nCount ? getPredikatPenilaian(sumRata / nCount) : { label: 'Belum Ada Nilai', bg: '#f1f5f9', color: '#64748b', border: '#cbd5e1' };
+
+  const headerBox = document.getElementById('detailPenilaianAnggotaHeader');
+  if (headerBox) {
+    headerBox.innerHTML = `
+      <div class="card" style="padding:16px; border-radius:18px; margin-bottom:10px;">
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+          <div class="cv-avatar" style="width:56px; height:56px; margin-bottom:0; flex:none;">
+            ${fotoUrl
+              ? `<img src="${esc(fotoUrl)}" alt="${esc(namaTarget)}" onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='grid';">
+                 <span style="display:none; width:100%; height:100%; place-items:center; font-weight:800;">${inisial}</span>`
+              : `<span style="display:grid; width:100%; height:100%; place-items:center; font-weight:800;">${inisial}</span>`
+            }
+          </div>
+          <div style="flex:1; min-width:0;">
+            <div style="font-size:16px; font-weight:800; color:var(--t);">${esc(namaTarget)}</div>
+            <div style="font-size:11px; color:var(--s); font-weight:700; margin-top:2px;">
+              <i class="fa-solid fa-location-dot" style="color:var(--g);"></i> ${esc(areaDisplay)} • ${nCount}x Dinilai
+            </div>
+          </div>
+          <span class="cv-predikat-badge" style="background:${pred.bg}; color:${pred.color}; border:1px solid ${pred.border};">
+            ${esc(pred.label)}
+          </span>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; background:#f8fafc; border:1px solid var(--b); border-radius:12px; padding:10px; font-size:11px;">
+          <div>Rata-rata Keseluruhan: <b style="color:var(--gd);">${avgAll} / 5.0</b></div>
+          <div>Total Penilaian: <b style="color:var(--t);">${nCount}x Dinilai</b></div>
+          <div>Kebersihan Kelas: <b style="color:var(--t);">${nCount ? (sum1 / nCount).toFixed(1) : '-'}</b></div>
+          <div>Kebersihan Toilet: <b style="color:var(--t);">${nCount ? (sum2 / nCount).toFixed(1) : '-'}</b></div>
+          <div>Ketelitian: <b style="color:var(--t);">${nCount ? (sum3 / nCount).toFixed(1) : '-'}</b></div>
+          <div>Sikap &amp; Pelayanan: <b style="color:var(--t);">${nCount ? (sum4 / nCount).toFixed(1) : '-'}</b></div>
+        </div>
+      </div>
+    `;
+  }
+
+  const listBox = document.getElementById('detailPenilaianAnggotaList');
+  if (listBox) {
+    if (!nCount) {
+      listBox.innerHTML = '<div class="card"><p class="muted">Belum ada data penilaian untuk anggota ini.</p></div>';
+    } else {
+      listBox.innerHTML = records.map((item, idx) => {
+        const urutanLabel = `Penilaian ke-${nCount - idx}`;
+        const penilai = item.NamaPenilai || item.Penilai || 'Guru';
+        const jabPenilai = item.JabatanPenilai || '';
+        const s1 = Number(item.SkorKebersihanKelas || 0);
+        const s2 = Number(item.SkorKebersihanToilet || 0);
+        const s3 = Number(item.SkorKetelitian || 0);
+        const s4 = Number(item.SkorSikapPelayanan || 0);
+        const rata = Number(item.RataRata || ((s1 + s2 + s3 + s4) / 4) || 0);
+        const itemPred = getPredikatPenilaian(rata);
+        const tgl = itemDateFormatter(item['Waktu System'] || extractDisplayDate(item));
+        const catatan = String(item.Catatan || '').trim();
+
+        return `
+          <div class="card" style="margin-bottom:10px; border:1px solid var(--b); border-radius:16px; padding:14px; background:#fff;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:8px;">
+              <div>
+                <span style="background:var(--gl); color:var(--gd); border:1px solid #a7f3d0; font-size:9.5px; font-weight:800; padding:2px 8px; border-radius:999px; display:inline-block; margin-bottom:4px;">
+                  ${esc(urutanLabel)}
+                </span>
+                <div style="font-size:12px; font-weight:800; color:var(--t);">
+                  <i class="fa-solid fa-user-tie" style="color:var(--g);"></i> ${esc(penilai)}${jabPenilai ? ' • ' + esc(jabPenilai) : ''}
+                </div>
+              </div>
+              <span style="background:${itemPred.bg}; color:${itemPred.color}; border:1px solid ${itemPred.border}; font-size:10px; font-weight:800; padding:3px 9px; border-radius:8px; white-space:nowrap;">
+                ${rata.toFixed(2)} / 5.0
+              </span>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; background:#f8fafc; border:1px solid var(--b); padding:9px; border-radius:12px; font-size:10.5px;">
+              <div>Kebersihan Kelas: <b style="color:var(--t);">${s1}/5</b></div>
+              <div>Kebersihan Toilet: <b style="color:var(--t);">${s2}/5</b></div>
+              <div>Ketelitian: <b style="color:var(--t);">${s3}/5</b></div>
+              <div>Sikap &amp; Pelayanan: <b style="color:var(--t);">${s4}/5</b></div>
+            </div>
+
+            ${catatan
+              ? `<div style="margin-top:8px; font-size:11px; color:#334155; background:#ecfdf5; border:1px solid #a7f3d0; padding:8px 10px; border-radius:10px;">
+                   <b style="color:var(--gd);">Catatan Evaluasi:</b> ${esc(catatan)}
+                 </div>`
+              : `<div style="margin-top:8px; font-size:10.5px; color:var(--s); font-style:italic;">Tidak ada catatan evaluasi pada penilaian ini.</div>`
+            }
+
+            <div style="margin-top:9px; border-top:1px dashed var(--b); padding-top:7px; font-size:10px; color:var(--s); font-weight:700;">
+              <i class="fa-regular fa-clock"></i> ${esc(tgl)}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  showPage('detail_penilaian_anggota');
+}
+
 const VALID_PAGES = [
   'home', 'informasi', 'jadwal', 'lapor', 'lembur',
   'pengajuan', 'anggota', 'pengaduan', 'riwayat_pengaduan',
-  'penilaian', 'pengaturan'
+  'penilaian', 'hasil_penilaian', 'detail_penilaian_anggota', 'pengaturan'
 ];
 
 function getRequestedPage() {
@@ -6642,9 +7337,9 @@ window.addEventListener('hashchange', function () {
   applyHashPage();
 });
 
-const originalInitApp = initApp;
+const _runInitApp = initApp;
 initApp = function () {
-  originalInitApp();
+  _runInitApp();
   applyHashPage();
 };
 
