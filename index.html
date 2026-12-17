@@ -13,9 +13,9 @@
                viewport-fit=cover">
 
 <title>NIIS • General Affair - Portal Kebersihan</title>
-<meta name="saber-app-version" content="2.6.6">
-<meta name="saber-css-version" content="2.6.6">
-<meta name="saber-js-version" content="2.6.6">
+<meta name="saber-app-version" content="2.6.7">
+<meta name="saber-css-version" content="2.6.7">
+<meta name="saber-js-version" content="2.6.7">
 
 <!-- Meminta browser memvalidasi HTML terbaru -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -34,7 +34,7 @@
 <script>
 (function () {
   'use strict';
-  var APP_VERSION = '2.6.6';
+  var APP_VERSION = '2.6.7';
   var VERSION_KEY = 'timSaberAppVersion';
   var CACHE_DATA_KEY = 'timSaberCacheData_v67';
 
@@ -105,10 +105,10 @@
 </script>
 
 <link rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css?v=2.6.6">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11?v=2.6.6"></script>
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css?v=2.6.7">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11?v=2.6.7"></script>
 
-<style data-saber-css-version="2.6.6">
+<style data-saber-css-version="2.6.7">
 /* SABER CSS VERSION: 2.6.1 - MODERN UI REFRESH */
 :root{
   --g:#059669;
@@ -2252,6 +2252,43 @@ html, body{
     <button class="btn" id="btnSimpanAbsenPJ" onclick="simpanStatusKehadiranPJ()">Simpan Perubahan Anggota</button>
   </div>
 
+  <!-- 1B. PENGATURAN LIBUR SEMESTER / TANGGAL MERAH (KHUSUS PJ) -->
+  <div class="card">
+    <div style="font-size:12px; font-weight:800; color:var(--o); text-transform:uppercase; margin-bottom:8px; border-bottom:1px solid var(--b); padding-bottom:6px;">
+      <i class="fa-solid fa-calendar-xmark"></i> 1B. Pengaturan Libur Semester / Tanggal Merah
+    </div>
+    <div style="font-size:11px; color:var(--s); margin-bottom:10px; line-height:1.4;">
+      Isi rentang tanggal libur sekolah atau tanggal merah nasional. Selama rentang tanggal ini, <b>tidak ada jadwal pekerjaan</b> dan aplikasi hanya menampilkan informasi libur. Untuk libur 1 hari, isi tanggal mulai dan selesai dengan tanggal yang sama. Sabtu &amp; Minggu tetap libur otomatis.
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:8px;">
+      <div>
+        <div class="form-label">Tanggal Mulai Libur</div>
+        <input type="date" class="form-input" id="pjTglMulaiLibur">
+      </div>
+      <div>
+        <div class="form-label">Tanggal Selesai Libur</div>
+        <input type="date" class="form-input" id="pjTglSelesaiLibur">
+      </div>
+    </div>
+
+    <div class="form-label">Keterangan Libur (Opsional)</div>
+    <input class="form-input" id="pjKeteranganLibur" placeholder="Contoh: Libur Semester Ganjil 2026/2027 / Tahun Baru Masehi">
+
+    <div id="pjStatusPeriodeLiburInfo" style="margin-top:10px; font-size:11px; font-weight:700; color:var(--s); background:#f8fafc; border:1px solid var(--b); padding:8px 10px; border-radius:10px;">
+      Periode libur khusus: Belum diatur
+    </div>
+
+    <div style="display:flex; gap:8px; margin-top:12px;">
+      <button type="button" onclick="hapusPeriodeLiburPJ()" style="flex:0 0 auto; min-height:46px; padding:0 14px; border-radius:12px; border:1.5px solid #fecaca; background:#fef2f2; color:#dc2626; font-size:12px; font-weight:800; cursor:pointer;">
+        Kosongkan
+      </button>
+      <button type="button" id="btnSimpanPeriodeLiburPJ" onclick="simpanPeriodeLiburPJ()" class="btn o" style="margin-top:0; flex:1;">
+        <i class="fa-solid fa-floppy-disk" style="margin-right:6px;"></i> Simpan Tanggal Libur
+      </button>
+    </div>
+  </div>
+
   <!-- 2. EDIT STATUS & PENANGANAN PENGADUAN -->
   <div class="card">
     <div style="font-size:12px; font-weight:800; color:var(--o); text-transform:uppercase; margin-bottom:8px; border-bottom:1px solid var(--b); padding-bottom:6px;">
@@ -2468,8 +2505,8 @@ html, body{
   </div>
 </div>
 
-<script data-saber-js-version="2.6.6">
-// SABER JAVASCRIPT VERSION: 2.6.6
+<script data-saber-js-version="2.6.7">
+// SABER JAVASCRIPT VERSION: 2.6.7
 function notifyAlert(title, text, icon = 'warning') {
   if (typeof Swal !== 'undefined') {
     Swal.fire({
@@ -4446,6 +4483,173 @@ function isTaskScheduledOnDate(task, date) {
   return allowedDays.includes(day) && (!allowedWeeks || allowedWeeks.includes(week));
 }
 
+const PERIODE_LIBUR_KEY = 'saber_periode_libur_v1';
+
+function getTodayWIBDateStr(dateObj = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(dateObj).reduce((acc, p) => (acc[p.type] = p.value, acc), {});
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
+function normalizeDateInputStr(val) {
+  if (!val) return '';
+  const str = String(val).trim();
+  const mIso = str.match(/^(\d{4}-\d{2}-\d{2})/);
+  if (mIso) return mIso[1];
+  const parsed = parseSmartDate(str);
+  return parsed ? getTodayWIBDateStr(parsed) : '';
+}
+
+function getPeriodeLiburConfig() {
+  let cfg = { mulai: '', selesai: '', keterangan: '' };
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(PERIODE_LIBUR_KEY) || 'null');
+    if (saved && typeof saved === 'object') {
+      cfg = {
+        mulai: normalizeDateInputStr(saved.mulai),
+        selesai: normalizeDateInputStr(saved.selesai),
+        keterangan: String(saved.keterangan || '').trim()
+      };
+    }
+  } catch (e) {}
+
+  // Jika Google Apps Script mengirim periodeLibur dari database, prioritaskan jika tersedia
+  const dbLibur = (typeof DB !== 'undefined' && DB) ? (DB.periodeLibur || DB.libur) : null;
+  if (dbLibur && typeof dbLibur === 'object') {
+    const dbMulai = normalizeDateInputStr(dbLibur.mulai || dbLibur.tglMulai || dbLibur.tgl_mulai_libur || '');
+    const dbSelesai = normalizeDateInputStr(dbLibur.selesai || dbLibur.tglSelesai || dbLibur.tgl_selesai_libur || '');
+    const dbKet = String(dbLibur.keterangan || dbLibur.label || dbLibur.label_libur || '').trim();
+    if (dbMulai || dbSelesai || dbKet) {
+      cfg = { mulai: dbMulai, selesai: dbSelesai, keterangan: dbKet };
+      try { localStorage.setItem(PERIODE_LIBUR_KEY, JSON.stringify(cfg)); } catch (e) {}
+    }
+  }
+
+  return cfg;
+}
+
+function getInfoLiburHariIni(dateObj = new Date()) {
+  const cfg = getPeriodeLiburConfig();
+  const mulai = cfg.mulai;
+  const selesai = cfg.selesai || cfg.mulai;
+  if (!mulai && !selesai) return null;
+
+  const todayStr = getTodayWIBDateStr(dateObj);
+  const startCheck = mulai || selesai;
+  const endCheck = selesai || mulai;
+
+  if (todayStr >= startCheck && todayStr <= endCheck) {
+    return {
+      mulai: startCheck,
+      selesai: endCheck,
+      keterangan: cfg.keterangan || 'Libur Sekolah / Tanggal Merah'
+    };
+  }
+  return null;
+}
+
+function formatRentangLiburIndo(mulaiStr, selesaiStr) {
+  const d1 = parseSmartDate(mulaiStr);
+  const d2 = parseSmartDate(selesaiStr);
+  const fmt = d => d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  if (d1 && d2) {
+    return mulaiStr === selesaiStr ? fmt(d1) : `${fmt(d1)} s.d. ${fmt(d2)}`;
+  }
+  return mulaiStr === selesaiStr ? mulaiStr : `${mulaiStr} s.d. ${selesaiStr}`;
+}
+
+function isiFormPeriodeLiburPJ() {
+  const cfg = getPeriodeLiburConfig();
+  const elMulai = document.getElementById('pjTglMulaiLibur');
+  const elSelesai = document.getElementById('pjTglSelesaiLibur');
+  const elKet = document.getElementById('pjKeteranganLibur');
+  const elInfo = document.getElementById('pjStatusPeriodeLiburInfo');
+
+  if (elMulai) elMulai.value = cfg.mulai || '';
+  if (elSelesai) elSelesai.value = cfg.selesai || '';
+  if (elKet) elKet.value = cfg.keterangan || '';
+
+  if (elInfo) {
+    if (cfg.mulai || cfg.selesai) {
+      const m = cfg.mulai || cfg.selesai;
+      const s = cfg.selesai || cfg.mulai;
+      const sedangLibur = getInfoLiburHariIni(new Date());
+      elInfo.innerHTML = `<i class="fa-solid fa-calendar-check" style="color:${sedangLibur ? 'var(--o)' : 'var(--g)'};"></i> Tersimpan: <b>${esc(formatRentangLiburIndo(m, s))}</b>${cfg.keterangan ? ' — ' + esc(cfg.keterangan) : ''}${sedangLibur ? ' <span style="background:#fff7ed;color:#ea580c;border:1px solid #fed7aa;padding:1px 6px;border-radius:6px;margin-left:4px;">AKTIF HARI INI</span>' : ''}`;
+    } else {
+      elInfo.textContent = 'Periode libur khusus: Belum diatur';
+    }
+  }
+}
+
+function simpanPeriodeLiburPJ() {
+  if (!isPengaturanUnlocked()) {
+    updateTampilanGerbangPengaturan();
+    notifyAlert("Akses Terkunci", "Silakan masukkan kata sandi terlebih dahulu.", "warning");
+    return;
+  }
+
+  let mulai = normalizeDateInputStr(document.getElementById('pjTglMulaiLibur')?.value || '');
+  let selesai = normalizeDateInputStr(document.getElementById('pjTglSelesaiLibur')?.value || '');
+  const keterangan = (document.getElementById('pjKeteranganLibur')?.value || '').trim();
+
+  if (!mulai && !selesai) {
+    notifyAlert("Tanggal Kosong", "Isi minimal Tanggal Mulai Libur terlebih dahulu.", "warning");
+    return;
+  }
+  if (!mulai) mulai = selesai;
+  if (!selesai) selesai = mulai;
+
+  if (selesai < mulai) {
+    notifyAlert("Rentang Tidak Valid", "Tanggal selesai libur tidak boleh lebih awal dari tanggal mulai libur.", "warning");
+    return;
+  }
+
+  const cfg = { mulai, selesai, keterangan };
+  localStorage.setItem(PERIODE_LIBUR_KEY, JSON.stringify(cfg));
+  DB.periodeLibur = cfg;
+  isiFormPeriodeLiburPJ();
+  renderJadwalByDay();
+
+  postToGasEndpoint({
+    action: 'simpanPeriodeLibur',
+    mulai,
+    selesai,
+    keterangan
+  }, 'btnSimpanPeriodeLiburPJ', 'Simpan Tanggal Libur');
+}
+
+function hapusPeriodeLiburPJ() {
+  if (!isPengaturanUnlocked()) {
+    updateTampilanGerbangPengaturan();
+    notifyAlert("Akses Terkunci", "Silakan masukkan kata sandi terlebih dahulu.", "warning");
+    return;
+  }
+
+  localStorage.removeItem(PERIODE_LIBUR_KEY);
+  DB.periodeLibur = { mulai: '', selesai: '', keterangan: '' };
+  isiFormPeriodeLiburPJ();
+  renderJadwalByDay();
+
+  fetch(SCRIPT_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      action: 'simpanPeriodeLibur',
+      mulai: '',
+      selesai: '',
+      keterangan: ''
+    })
+  }).catch(() => {});
+
+  showToast('PERIODE LIBUR DIKOSONGKAN');
+}
+
 function isSchoolWorkingDay(dateOrDay) {
   const day = (dateOrDay instanceof Date) ? dateOrDay.getDay() : Number(dateOrDay);
   return Number.isInteger(day) && day >= 1 && day <= 5;
@@ -4465,6 +4669,36 @@ function renderJadwalByDay() {
 
   const box = document.getElementById('jadwalCols');
   const statTugasEl = document.getElementById('statTugasToday');
+
+  const infoLiburKhusus = getInfoLiburHariIni(now);
+  if (infoLiburKhusus) {
+    if (statTugasEl) statTugasEl.textContent = 'Libur';
+    if (box) {
+      const rentangTeks = formatRentangLiburIndo(infoLiburKhusus.mulai, infoLiburKhusus.selesai);
+      box.innerHTML = `
+        <div style="grid-column: 1 / -1;">
+          <div class="jcol">
+            <div class="jhead" style="background:linear-gradient(135deg, #ea580c, #f97316);">
+              <i class="fa-solid fa-calendar-xmark"></i> Informasi Libur: ${esc(hariNama[day])}, ${esc(tanggalStr)}
+            </div>
+            <div style="padding:20px 16px; text-align:center;">
+              <div style="width:48px; height:48px; background:#fff7ed; color:#ea580c; border-radius:16px; display:grid; place-items:center; font-size:20px; margin:0 auto 10px auto; border:1px solid #fed7aa;">
+                <i class="fa-solid fa-umbrella-beach"></i>
+              </div>
+              <h4 style="font-size:15px; font-weight:800; color:var(--t); margin-bottom:4px;">${esc(infoLiburKhusus.keterangan)}</h4>
+              <div style="font-size:11.5px; font-weight:800; color:#ea580c; margin-bottom:8px;">
+                <i class="fa-regular fa-calendar"></i> ${esc(rentangTeks)}
+              </div>
+              <p style="font-size:12px; color:var(--s); line-height:1.5; margin:0 auto; max-width:340px;">
+                Tidak ada jadwal pekerjaan pada periode libur ini. Selamat berlibur dan beristirahat.
+              </p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    return;
+  }
 
   if (isWeekend) {
     const foggingScheduled = isTaskScheduledOnDate({
@@ -4619,6 +4853,10 @@ function renderJadwalByDay() {
 
 function bukaModalLapor(namaTugas) {
   const now = new Date();
+  if (getInfoLiburHariIni(now)) {
+    showToast('Sedang dalam periode libur. Tidak ada jadwal pekerjaan.');
+    return;
+  }
   const isFogging = namaTugas.toLowerCase().includes('fogging');
   if (!isFogging && !isSchoolWorkingDay(now)) {
     showToast('Hari libur sekolah. Pelaporan tugas rutin hanya tersedia Senin–Jumat.');
@@ -6319,6 +6557,7 @@ function gantiSandiPengaturanPJ() {
 
 function populateFormPengaturanPJ() {
   populateBeritaDropdownPJ();
+  isiFormPeriodeLiburPJ();
   const selAnggota = document.getElementById('pjAbsenAnggotaSelect');
   if (selAnggota) {
     selAnggota.innerHTML = (DB.anggota || []).map((m, idx) =>
