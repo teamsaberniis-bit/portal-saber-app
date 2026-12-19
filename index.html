@@ -1811,7 +1811,7 @@ html, body{
   <div class="menu-wrap" style="padding:12px 10px 14px 10px; margin-bottom:16px;">
     <!-- Baris Atas: 3 Ringkasan Cepat -->
     <div class="quick-stats" style="margin-bottom:0;">
-      <div class="qstat-card" onclick="showPage('jadwal')" style="background:#f8fafc; box-shadow:none;">
+      <div class="qstat-card" onclick="showPage('tugas_hari_ini')" style="background:#f8fafc; box-shadow:none;">
         <div class="qstat-top">
           <div class="qstat-icon" style="background:#ecfdf5; color:#059669;"><i class="fa-solid fa-list-check"></i></div>
           <span class="qstat-num" id="statTugasToday">-</span>
@@ -1883,11 +1883,19 @@ html, body{
   <div id="infoList"></div>
 </section>
 
-<!-- JADWAL -->
+<!-- TUGAS HARI INI: daftar kerja aktif sesuai tanggal dan jadwal -->
+<section id="tugas_hari_ini" class="page">
+  <button class="back" onclick="showPage('home')">← Beranda</button>
+  <div class="section">Tugas Hari Ini</div>
+  <p style="font-size:12px;color:var(--s);margin:0 0 12px;">Menampilkan pekerjaan yang wajib dikerjakan hari ini sesuai jadwal, termasuk status selesai dan tombol pelaporan.</p>
+  <div id="taskTodayCols" class="jadwal-cols"></div>
+</section>
+
+<!-- JADWAL: katalog master saja, tanpa status / tombol laporan -->
 <section id="jadwal" class="page">
   <button class="back" onclick="showPage('home')">← Beranda</button>
-  <div class="section">Jadwal & Status Pekerjaan</div>
-  <div id="jadwalCols" class="jadwal-cols"></div>
+  <div class="section">Jadwal Pekerjaan</div>
+  <div id="masterJadwalList"></div>
 </section>
 
 <!-- RIWAYAT LAPORAN -->
@@ -2927,7 +2935,8 @@ function initApp() {
   renderPengaduanPage();
   renderPengajuanPage();
   renderLaporanPage();
-  renderJadwalByDay();
+  renderTugasHariIni();
+  renderMasterJadwal();
   renderBeritaArtikelHome();
   renderPenilaianPage();
   updateQuickStats();
@@ -4613,7 +4622,8 @@ function simpanPeriodeLiburPJ() {
   localStorage.setItem(PERIODE_LIBUR_KEY, JSON.stringify(cfg));
   DB.periodeLibur = cfg;
   isiFormPeriodeLiburPJ();
-  renderJadwalByDay();
+  renderTugasHariIni();
+  renderMasterJadwal();
 
   postToGasEndpoint({
     action: 'simpanPeriodeLibur',
@@ -4633,7 +4643,8 @@ function hapusPeriodeLiburPJ() {
   localStorage.removeItem(PERIODE_LIBUR_KEY);
   DB.periodeLibur = { mulai: '', selesai: '', keterangan: '' };
   isiFormPeriodeLiburPJ();
-  renderJadwalByDay();
+  renderTugasHariIni();
+  renderMasterJadwal();
 
   fetch(SCRIPT_URL, {
     method: 'POST',
@@ -4655,7 +4666,7 @@ function isSchoolWorkingDay(dateOrDay) {
   return Number.isInteger(day) && day >= 1 && day <= 5;
 }
 
-function renderJadwalByDay() {
+function renderTugasHariIni() {
   const now = new Date();
   const day = now.getDay(); 
   
@@ -4667,7 +4678,7 @@ function renderJadwalByDay() {
   const completedTasks = readCompletedTaskList(todayKey);
   const monthlyCompletedTasks = readCompletedTaskList(getMonthlyCompletionKey(now));
 
-  const box = document.getElementById('jadwalCols');
+  const box = document.getElementById('taskTodayCols');
   const statTugasEl = document.getElementById('statTugasToday');
 
   const infoLiburKhusus = getInfoLiburHariIni(now);
@@ -4849,6 +4860,52 @@ function renderJadwalByDay() {
         <div style="padding:10px">${bulananHTML}</div>
       </div>`;
   }
+}
+
+function renderMasterJadwal() {
+  const box = document.getElementById('masterJadwalList');
+  if (!box) return;
+  // Master Jadwal disamakan langsung dengan master pekerjaan pada halaman "Jadwal Kerja Hari Ini".
+  const master = [
+    {tugas:'Dusting (List kaca, furnitur & perlengkapan pendukung)',freq:'Harian',pelaksanaan:"Senin - Jum'at",cat:'Harian'},
+    {tugas:'Glass cleaning (Pembersihan kaca & cermin)',freq:'Harian',pelaksanaan:"Senin - Jum'at",cat:'Harian'},
+    {tugas:'Sweeping (Menyapu kelas/ruangan dan koridor)',freq:'Harian',pelaksanaan:"Senin - Jum'at",cat:'Harian'},
+    {tugas:'Mopping (Mengepel area kelas/ruangan dan koridor)',freq:'Harian',pelaksanaan:"Senin - Jum'at",cat:'Harian'},
+    {tugas:'Toilet cleaning (Pembersihan & sterilisasi toilet)',freq:'Harian',pelaksanaan:'Senin - Kamis',cat:'Harian'},
+    {tugas:'Cleaning Masjid (Sapu, Pel & Rapikan Area Ibadah)',freq:'Harian',pelaksanaan:"Senin - Jum'at",cat:'Harian'},
+    {tugas:'Cleaning area tangga (Sweeping & Mopping)',freq:'Harian',pelaksanaan:"Senin - Jum'at",cat:'Harian'},
+    {tugas:'Pengosongan & pembuangan sampah ruangan/kelas',freq:'Harian',pelaksanaan:"Senin - Jum'at",cat:'Harian'},
+    {tugas:'General cleaning area tangga (Sikat & Lap Railing)',freq:'1x Seminggu',pelaksanaan:'Setiap Rabu',cat:'Mingguan'},
+    {tugas:'Cleaning karpet toilet & keset',freq:'1x Seminggu',pelaksanaan:"Setiap Jum'at",cat:'Mingguan'},
+    {tugas:'General cleaning toilet',freq:'1x Seminggu',pelaksanaan:"Setiap Jum'at",cat:'Mingguan'},
+    {tugas:'Cleaning tempat sampah',freq:'1x Seminggu',pelaksanaan:"Setiap Jum'at",cat:'Mingguan'},
+    {tugas:'Penggantian kain sprei',freq:'1x Seminggu',pelaksanaan:"Setiap Jum'at",cat:'Mingguan'},
+    {tugas:'Penggantian Perlengkapan Sholat (Mukena, Sarung & Sajadah)',freq:'1x Seminggu',pelaksanaan:"Setiap Jum'at",cat:'Mingguan'},
+    {tugas:'Vaccum karpet Masjid',freq:'2x Seminggu',pelaksanaan:"Rabu & Jum'at",cat:'Mingguan'},
+    {tugas:'Vaccum karpet',freq:'2x Seminggu',pelaksanaan:'Selasa & Kamis',cat:'Mingguan'},
+    {tugas:'Cleaning sawang-sawang',freq:'2x Seminggu',pelaksanaan:'Selasa & Kamis',cat:'Mingguan'},
+    {tugas:'Cleaning dinding kelas',freq:'2x Seminggu',pelaksanaan:'Senin & Rabu',cat:'Mingguan'},
+    {tugas:'Cleaning balkon dan kaca',freq:'2x Sebulan',pelaksanaan:'Selasa & Rabu',cat:'Bulanan'},
+    {tugas:'Cleaning dispenser',freq:'2x Sebulan',pelaksanaan:'Kamis & Senin',cat:'Bulanan'},
+    {tugas:'General cleaning Masjid',freq:'1x Sebulan',pelaksanaan:'Jumat',cat:'Bulanan'},
+    {tugas:'Brusing lantai koridor',freq:'1x Sebulan',pelaksanaan:'Full Senin - Jumat',cat:'Bulanan'},
+    {tugas:'Penyemprotan disinfektan',freq:'1x Sebulan',pelaksanaan:'Jumat',cat:'Bulanan'},
+    {tugas:'Fogging',freq:'1x 3 Bulan',pelaksanaan:'Sabtu (Januari, April, Juli & Oktober)',cat:'3 Bulan'}
+  ];
+  const filters = ['Semua','Harian','Mingguan','Bulanan','3 Bulan'];
+  let active = window.masterJadwalFilter || 'Semua';
+  const badge = cat => ({Harian:'background:#dcfce7;color:#166534',Mingguan:'background:#dbeafe;color:#1d4ed8',Bulanan:'background:#ffedd5;color:#9a3412','3 Bulan':'background:#f3e8ff;color:#6b21a8'}[cat]||'');
+  box.innerHTML = `<div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;box-shadow:0 4px 15px rgba(15,23,42,.04);">
+    <div id="masterJadwalFilters" style="display:flex;gap:6px;overflow:auto;padding:10px 12px;background:#f1f5f9;">${filters.map(f=>`<button onclick="setMasterJadwalFilter('${f}')" style="white-space:nowrap;border:0;border-radius:10px;padding:9px 13px;background:${f===active?'#fff':'transparent'};box-shadow:${f===active?'0 2px 6px #0001':'none'};font-weight:700;color:#475569;">${f}</button>`).join('')}</div>
+    <div id="masterJadwalRows"></div></div>`;
+  window.filterMasterJadwal = function(){
+    const q=(document.getElementById('masterJadwalSearch')?.value||'').toLowerCase();
+    const data=master.filter(x=>(active==='Semua'||x.cat===active)&&(x.tugas+' '+x.freq+' '+x.pelaksanaan).toLowerCase().includes(q));
+    document.getElementById('masterJadwalRows').innerHTML=data.map((x,i)=>`<div style="display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-bottom:1px solid #f1f5f9;"><span style="color:#64748b;font-weight:700;min-width:18px;padding-top:2px;">${i+1}.</span><div style="flex:1;min-width:0;"><div style="font-weight:700;line-height:1.45;color:#0f172a;">${esc(x.tugas)}</div><div style="margin-top:6px;font-size:11.5px;line-height:1.5;color:#475569;"><b style="color:#047857;">Frekuensi:</b> ${esc(x.freq)}<br><b style="color:#047857;">Jadwal pelaksanaan:</b> ${esc(x.pelaksanaan)}</div></div><span style="${badge(x.cat)};font-size:11px;font-weight:700;padding:6px 9px;border-radius:8px;white-space:nowrap;">${x.cat}</span></div>`).join('')||'<div style="padding:20px;text-align:center;color:#64748b;">Tidak ada pekerjaan yang cocok.</div>';
+    document.querySelectorAll('#masterJadwalFilters button').forEach(b=>{const on=b.textContent===active;b.style.background=on?'#fff':'transparent';b.style.boxShadow=on?'0 2px 6px #0001':'none';});
+  };
+  window.setMasterJadwalFilter=function(f){active=f;window.masterJadwalFilter=f;window.filterMasterJadwal();};
+  window.filterMasterJadwal();
 }
 
 function bukaModalLapor(namaTugas) {
@@ -5067,7 +5124,8 @@ async function kirimLaporanModal() {
       document.getElementById('laporPreviewModal').style.display = 'none';
       document.getElementById('laporTextBtnModal').textContent = 'Ambil Foto Kamera';
       
-      renderJadwalByDay();
+      renderTugasHariIni();
+  renderMasterJadwal();
       renderLaporanPage();
       renderBeritaArtikelHome();
     });
