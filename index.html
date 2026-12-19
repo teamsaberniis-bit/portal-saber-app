@@ -30,71 +30,107 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
-<!-- Pengelola versi aplikasi dan pembaruan cache (Satu Kali Global Rollout v6.1) -->
+<!-- Pengelola versi aplikasi dan pembaruan cache (Global Rollout v2.6.7) -->
 <script>
 (function () {
   'use strict';
   var APP_VERSION = '2.6.7';
   var VERSION_KEY = 'timSaberAppVersion';
   var CACHE_DATA_KEY = 'timSaberCacheData_v67';
+  var ROLLOUT_GUARD_KEY = 'saber_rollout_done_' + APP_VERSION;
+
+  function cleanupAllBrowserCaches() {
+    var cleanupTasks = [];
+
+    try {
+      var keysToRemove = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('timSaberCacheData_') === 0 && k !== CACHE_DATA_KEY) {
+          keysToRemove.push(k);
+        }
+      }
+      keysToRemove.forEach(function (k) { localStorage.removeItem(k); });
+    } catch (e) {}
+
+    if ('caches' in window && typeof caches.keys === 'function') {
+      cleanupTasks.push(
+        caches.keys().then(function (keys) {
+          return Promise.all(keys.map(function (name) {
+            return caches.delete(name);
+          }));
+        }).catch(function () {})
+      );
+    }
+
+    if ('serviceWorker' in navigator && typeof navigator.serviceWorker.getRegistrations === 'function') {
+      cleanupTasks.push(
+        navigator.serviceWorker.getRegistrations().then(function (registrations) {
+          return Promise.all(registrations.map(function (reg) {
+            return reg.unregister();
+          }));
+        }).catch(function () {})
+      );
+    }
+
+    return Promise.race([
+      Promise.all(cleanupTasks),
+      new Promise(function (resolve) { setTimeout(resolve, 1200); })
+    ]);
+  }
+
+  function buildReloadUrl(bustToken) {
+    var currentHash = window.location.hash || '';
+    var url = new URL(window.location.href);
+    url.searchParams.set('__saber_v', APP_VERSION);
+    url.searchParams.set('__saber_t', String(bustToken || Date.now()));
+    if (currentHash && !url.hash) {
+      url.hash = currentHash;
+    }
+    return url.toString();
+  }
 
   try {
     var previousVersion = localStorage.getItem(VERSION_KEY) || '';
-    var isOutdated = previousVersion !== APP_VERSION;
+    var alreadyReloaded = false;
+    try {
+      alreadyReloaded = sessionStorage.getItem(ROLLOUT_GUARD_KEY) === '1' ||
+        (window.name && window.name.indexOf('saber_rollout_' + APP_VERSION) !== -1);
+    } catch (e) {}
 
-    if (isOutdated) {
-      localStorage.setItem(VERSION_KEY, APP_VERSION);
+    if (previousVersion !== APP_VERSION && !alreadyReloaded) {
+      try { localStorage.setItem(VERSION_KEY, APP_VERSION); } catch (e) {}
+      try { sessionStorage.setItem(ROLLOUT_GUARD_KEY, '1'); } catch (e) {}
+      try { window.name = 'saber_rollout_' + APP_VERSION; } catch (e) {}
 
-      // Bersihkan seluruh cache data lama dari versi-versi sebelumnya (v65 ke bawah)
-      try {
-        var keysToRemove = [];
-        for (var i = 0; i < localStorage.length; i++) {
-          var k = localStorage.key(i);
-          if (k && k.indexOf('timSaberCacheData_') === 0 && k !== CACHE_DATA_KEY) {
-            keysToRemove.push(k);
+      cleanupAllBrowserCaches().then(function () {
+        window.location.replace(buildReloadUrl(Date.now()));
+      });
+    }
+
+    // Cek berkala file version.json di repo GitHub Pages (jika ada) agar edit di GitHub langsung memicu update
+    if (/^https?:/i.test(window.location.protocol)) {
+      var versionJsonUrl = new URL('./version.json', window.location.href);
+      versionJsonUrl.searchParams.set('t', String(Date.now()));
+      fetch(versionJsonUrl.toString(), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (meta) {
+          if (!meta || !meta.version) return;
+          var remoteVer = String(meta.version).trim();
+          var seenRemoteKey = 'timSaberRemoteVersion';
+          var prevRemote = '';
+          try { prevRemote = localStorage.getItem(seenRemoteKey) || ''; } catch (e) {}
+          if (prevRemote && prevRemote !== remoteVer) {
+            try { localStorage.setItem(seenRemoteKey, remoteVer); } catch (e) {}
+            try { sessionStorage.removeItem(ROLLOUT_GUARD_KEY); } catch (e) {}
+            cleanupAllBrowserCaches().then(function () {
+              window.location.replace(buildReloadUrl(remoteVer));
+            });
+          } else if (!prevRemote) {
+            try { localStorage.setItem(seenRemoteKey, remoteVer); } catch (e) {}
           }
-        }
-        keysToRemove.forEach(function (k) { localStorage.removeItem(k); });
-      } catch (e) {}
-
-      var cleanupTasks = [];
-
-      if ('caches' in window) {
-        cleanupTasks.push(
-          caches.keys().then(function (keys) {
-            return Promise.all(keys.map(function (name) {
-              return caches.delete(name);
-            }));
-          }).catch(function () {})
-        );
-      }
-
-      if ('serviceWorker' in navigator) {
-        cleanupTasks.push(
-          navigator.serviceWorker.getRegistrations().then(function (registrations) {
-            return Promise.all(registrations.map(function (reg) {
-              return reg.unregister();
-            }));
-          }).catch(function () {})
-        );
-      }
-
-      if (!window.name || window.name.indexOf('saber_rollout_' + APP_VERSION) === -1) {
-        try { window.name = 'saber_rollout_' + APP_VERSION; } catch (e) {}
-        var currentHash = window.location.hash || '';
-        var url = new URL(window.location.href);
-        url.searchParams.set('__saber_v', APP_VERSION);
-        url.searchParams.set('__saber_t', String(Date.now()));
-        if (currentHash && !url.hash) {
-          url.hash = currentHash;
-        }
-        Promise.all(cleanupTasks).then(function () {
-          window.location.replace(url.toString());
-        });
-        return;
-      }
-
-      Promise.all(cleanupTasks);
+        })
+        .catch(function () {});
     }
   } catch (error) {}
 
@@ -109,7 +145,7 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11?v=2.6.7"></script>
 
 <style data-saber-css-version="2.6.7">
-/* SABER CSS VERSION: 2.6.1 - MODERN UI REFRESH */
+/* SABER CSS VERSION: 2.6.7 - MODERN UI REFRESH */
 :root{
   --g:#059669;
   --gd:#047857;
@@ -2667,8 +2703,9 @@ function renderBarisPengajuan() {
   }).join('');
 }
 
-if (localStorage.getItem('timSaberCacheVersion') !== 'v67') {
-  localStorage.setItem('timSaberCacheVersion', 'v67');
+var SABER_CACHE_TAG = 'v267';
+if (localStorage.getItem('timSaberCacheVersion') !== SABER_CACHE_TAG) {
+  localStorage.setItem('timSaberCacheVersion', SABER_CACHE_TAG);
 }
 
 
@@ -4875,22 +4912,22 @@ function renderMasterJadwal() {
     {tugas:'Cleaning Masjid (Sapu, Pel & Rapikan Area Ibadah)',freq:'Harian',pelaksanaan:"Senin - Jum'at",cat:'Harian'},
     {tugas:'Cleaning area tangga (Sweeping & Mopping)',freq:'Harian',pelaksanaan:"Senin - Jum'at",cat:'Harian'},
     {tugas:'Pengosongan & pembuangan sampah ruangan/kelas',freq:'Harian',pelaksanaan:"Senin - Jum'at",cat:'Harian'},
-    {tugas:'General cleaning area tangga (Sikat & Lap Railing)',freq:'1x Seminggu',pelaksanaan:'Setiap Rabu (Minggu ke-1 s.d. ke-5)',cat:'Mingguan'},
-    {tugas:'Cleaning karpet toilet & keset',freq:'1x Seminggu',pelaksanaan:"Setiap Jum'at (Minggu ke-1 s.d. ke-5)",cat:'Mingguan'},
-    {tugas:'General cleaning toilet',freq:'1x Seminggu',pelaksanaan:"Setiap Jum'at (Minggu ke-1 s.d. ke-5)",cat:'Mingguan'},
-    {tugas:'Cleaning tempat sampah',freq:'1x Seminggu',pelaksanaan:"Setiap Jum'at (Minggu ke-1 s.d. ke-5)",cat:'Mingguan'},
-    {tugas:'Penggantian kain sprei',freq:'1x Seminggu',pelaksanaan:"Setiap Jum'at (Minggu ke-1 s.d. ke-5)",cat:'Mingguan'},
-    {tugas:'Penggantian Perlengkapan Sholat (Mukena, Sarung & Sajadah)',freq:'1x Seminggu',pelaksanaan:"Setiap Jum'at (Minggu ke-1 s.d. ke-5)",cat:'Mingguan'},
-    {tugas:'Vaccum karpet Masjid',freq:'2x Seminggu',pelaksanaan:"Rabu & Jum'at (Minggu ke-1 s.d. ke-5)",cat:'Mingguan'},
-    {tugas:'Vaccum karpet',freq:'2x Seminggu',pelaksanaan:"Selasa & Kamis (Minggu ke-1 s.d. ke-5)",cat:'Mingguan'},
-    {tugas:'Cleaning sawang-sawang',freq:'2x Seminggu',pelaksanaan:"Selasa & Kamis (Minggu ke-1 s.d. ke-5)",cat:'Mingguan'},
-    {tugas:'Cleaning dinding kelas',freq:'2x Seminggu',pelaksanaan:"Senin & Rabu (Minggu ke-1 s.d. ke-5)",cat:'Mingguan'},
-    {tugas:'Cleaning balkon dan kaca',freq:'2x Sebulan',pelaksanaan:'Minggu ke-1 (Selasa) & Minggu ke-2 (Rabu)',cat:'Bulanan'},
-    {tugas:'Cleaning dispenser',freq:'2x Sebulan',pelaksanaan:'Minggu ke-2 (Kamis) & Minggu ke-3 (Senin)',cat:'Bulanan'},
-    {tugas:'General cleaning Masjid',freq:'1x Sebulan',pelaksanaan:'Minggu ke-4 (Jumat)',cat:'Bulanan'},
-    {tugas:'Brusing lantai koridor',freq:'1x Sebulan',pelaksanaan:'Minggu ke-3 (Full Senin - Jumat)',cat:'Bulanan'},
-    {tugas:'Penyemprotan disinfektan',freq:'1x Sebulan',pelaksanaan:'Minggu ke-2 (Jumat)',cat:'Bulanan'},
-    {tugas:'Fogging',freq:'1x 3 Bulan',pelaksanaan:'Minggu ke-1 hari Sabtu; bulan Januari, April, Juli & Oktober',cat:'3 Bulan'}
+    {tugas:'General cleaning area tangga (Sikat & Lap Railing)',freq:'1x Seminggu',pelaksanaan:'Setiap Rabu',cat:'Mingguan'},
+    {tugas:'Cleaning karpet toilet & keset',freq:'1x Seminggu',pelaksanaan:"Setiap Jum'at",cat:'Mingguan'},
+    {tugas:'General cleaning toilet',freq:'1x Seminggu',pelaksanaan:"Setiap Jum'at",cat:'Mingguan'},
+    {tugas:'Cleaning tempat sampah',freq:'1x Seminggu',pelaksanaan:"Setiap Jum'at",cat:'Mingguan'},
+    {tugas:'Penggantian kain sprei',freq:'1x Seminggu',pelaksanaan:"Setiap Jum'at",cat:'Mingguan'},
+    {tugas:'Penggantian Perlengkapan Sholat (Mukena, Sarung & Sajadah)',freq:'1x Seminggu',pelaksanaan:"Setiap Jum'at",cat:'Mingguan'},
+    {tugas:'Vaccum karpet Masjid',freq:'2x Seminggu',pelaksanaan:"Rabu & Jum'at",cat:'Mingguan'},
+    {tugas:'Vaccum karpet',freq:'2x Seminggu',pelaksanaan:'Selasa & Kamis',cat:'Mingguan'},
+    {tugas:'Cleaning sawang-sawang',freq:'2x Seminggu',pelaksanaan:'Selasa & Kamis',cat:'Mingguan'},
+    {tugas:'Cleaning dinding kelas',freq:'2x Seminggu',pelaksanaan:'Senin & Rabu',cat:'Mingguan'},
+    {tugas:'Cleaning balkon dan kaca',freq:'2x Sebulan',pelaksanaan:'Selasa & Rabu',cat:'Bulanan'},
+    {tugas:'Cleaning dispenser',freq:'2x Sebulan',pelaksanaan:'Kamis & Senin',cat:'Bulanan'},
+    {tugas:'General cleaning Masjid',freq:'1x Sebulan',pelaksanaan:'Jumat',cat:'Bulanan'},
+    {tugas:'Brusing lantai koridor',freq:'1x Sebulan',pelaksanaan:'Full Senin - Jumat',cat:'Bulanan'},
+    {tugas:'Penyemprotan disinfektan',freq:'1x Sebulan',pelaksanaan:'Jumat',cat:'Bulanan'},
+    {tugas:'Fogging',freq:'1x 3 Bulan',pelaksanaan:'Sabtu (Januari, April, Juli & Oktober)',cat:'3 Bulan'}
   ];
   const filters = ['Semua','Harian','Mingguan','Bulanan','3 Bulan'];
   let active = window.masterJadwalFilter || 'Semua';
